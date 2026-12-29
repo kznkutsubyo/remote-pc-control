@@ -3,13 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       source_run:
-        description: 'Run ID whose five build/package jobs passed for tag v2.4.0'
+        description: 'Run ID whose five build/package jobs passed for tag v2.5.0'
         required: true
 permissions:
   contents: write
   actions: read
 env:
-  RELEASE_VERSION: '2.4.0'
+  RELEASE_VERSION: '2.5.0'
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -49,15 +49,20 @@ jobs:
           run-id: ${{ inputs.source_run }}
           name: ios-ipa
           path: artifacts
-      - name: Generate checksums
-        working-directory: artifacts
-        run: sha256sum *.exe *.run *.apk *.ipa *.zip > SHA256SUMS.txt
+      - name: Generate AltStore / SideStore apps.json and SHA256SUMS.txt
+        run: |
+          python3 tools/generate_altstore_feed.py \
+            --version "$RELEASE_VERSION" \
+            --ipa "artifacts/PCPhoneRemote-v${RELEASE_VERSION}.ipa" \
+            --notes-file RELEASE_NOTES.md \
+            --output artifacts/apps.json
+          (cd artifacts && sha256sum *.exe *.run *.apk *.ipa *.zip apps.json > SHA256SUMS.txt)
       - name: Retain an already published complete release
         id: existing
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "v$RELEASE_VERSION" --json isDraft,assets > existing-release.json 2>/dev/null && jq -e '.isDraft == false and (.assets | length == 8)' existing-release.json; then
+          if gh release view "v$RELEASE_VERSION" --json isDraft,assets > existing-release.json 2>/dev/null && jq -e '.isDraft == false and (.assets | length >= 10)' existing-release.json; then
             echo 'published=true' >> "$GITHUB_OUTPUT"
             echo 'Published downloads are retained; reruns do not replace released binaries.'
           else

@@ -7,7 +7,7 @@ final class PCPhoneRemoteTests: XCTestCase {
     func testDeviceProfileUrlsAndHttpsDetection() {
         let lanHttp = DeviceProfile(name: "Desk", host: "192.168.1.42", port: "8765", pin: "123456")
         XCTAssertFalse(lanHttp.isHttps)
-        XCTAssertEqual(lanHttp.baseURL?.absoluteString, "http://192.168.1.42:8765")
+        XCTAssertEqual(lanHttp.baseURL, "http://192.168.1.42:8765")
 
         let pinnedLan = DeviceProfile(
             name: "SecureDesk",
@@ -17,7 +17,7 @@ final class PCPhoneRemoteTests: XCTestCase {
             tlsFingerprint: String(repeating: "ab", count: 32)
         )
         XCTAssertTrue(pinnedLan.isHttps)
-        XCTAssertEqual(pinnedLan.baseURL?.absoluteString, "https://192.168.1.42:8765")
+        XCTAssertEqual(pinnedLan.baseURL, "https://192.168.1.42:8765")
 
         XCTAssertTrue(ProfileStore.isPrivateOrLocalHost("192.168.0.15"))
         XCTAssertTrue(ProfileStore.isPrivateOrLocalHost("10.12.0.5"))
@@ -36,24 +36,25 @@ final class PCPhoneRemoteTests: XCTestCase {
     }
 
     func testEnrollDeepLinkParsing() throws {
-        let fakePub = P256.KeyAgreement.PrivateKey().publicKey.x963Representation.base64EncodedString()
         var comps = URLComponents()
         comps.scheme = "pcphone"
         comps.host = "enroll"
         comps.queryItems = [
-            URLQueryItem(name: "tok", value: "tok123"),
-            URLQueryItem(name: "pub", value: fakePub),
+            URLQueryItem(name: "token", value: "tok123"),
             URLQueryItem(name: "fp", value: "deadbeef"),
+            URLQueryItem(name: "sid", value: "S-1-5-21-1001"),
             URLQueryItem(name: "user", value: "WORK\\Alice"),
-            URLQueryItem(name: "pc", value: "Workstation"),
+            URLQueryItem(name: "name", value: "Workstation"),
             URLQueryItem(name: "host", value: "192.168.1.77"),
             URLQueryItem(name: "port", value: "8765"),
             URLQueryItem(name: "pin", value: "654321"),
             URLQueryItem(name: "tls_fp", value: String(repeating: "cd", count: 32)),
         ]
         let uriString = try XCTUnwrap(comps.url?.absoluteString)
-        let parsed = try UnlockCrypto.parseEnrollUri(uriString)
+        let parsed = try XCTUnwrap(UnlockCrypto.parseEnrollCode(uriString))
         XCTAssertEqual(parsed.enrollToken, "tok123")
+        XCTAssertEqual(parsed.pcPubFp, "deadbeef")
+        XCTAssertEqual(parsed.userSid, "S-1-5-21-1001")
         XCTAssertEqual(parsed.pcName, "Workstation")
         XCTAssertEqual(parsed.qualifiedUser, "WORK\\Alice")
         XCTAssertEqual(parsed.host, "192.168.1.77")
@@ -65,16 +66,15 @@ final class PCPhoneRemoteTests: XCTestCase {
     func testRelayV2E2ESealRequestCreatesValidEnvelope() throws {
         let agentKey = P256.KeyAgreement.PrivateKey()
         let agentPubB64 = agentKey.publicKey.x963Representation.base64EncodedString()
-        let sealed = try RelayE2E.sealRequest(
+        let (envelope, _) = try AppStore.sealRelayE2E(
+            payload: ["action": "status"],
             agentPubB64: agentPubB64,
-            agentId: "home-pc",
-            payload: ["action": "status"]
+            agentId: "home-pc"
         )
-        XCTAssertEqual(sealed.envelope["e2e"] as? String, RelayE2E.suite)
-        XCTAssertEqual(sealed.envelope["agent_id"] as? String, "home-pc")
-        XCTAssertFalse(sealed.reqId.isEmpty)
-        XCTAssertNotNil(sealed.envelope["eph_pub"] as? String)
-        XCTAssertNotNil(sealed.envelope["iv"] as? String)
-        XCTAssertNotNil(sealed.envelope["ct"] as? String)
+        XCTAssertEqual(envelope["e2e"] as? String, AppStore.e2eSuite)
+        XCTAssertEqual(envelope["agent_id"] as? String, "home-pc")
+        XCTAssertNotNil(envelope["eph_pub"] as? String)
+        XCTAssertNotNil(envelope["iv"] as? String)
+        XCTAssertNotNil(envelope["ct"] as? String)
     }
 }

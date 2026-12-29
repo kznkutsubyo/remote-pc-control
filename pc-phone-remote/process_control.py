@@ -20,7 +20,7 @@ try:
 except ImportError:
     psutil = None
 
-APP_VERSION = "2.4.0"
+APP_VERSION = "2.5.0"
 GITHUB_REPO = "kznkutsubyo/remote-pc-control"
 
 PROTECTED_PROCESS_NAMES = {

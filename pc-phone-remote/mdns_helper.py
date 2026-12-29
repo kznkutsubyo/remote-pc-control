@@ -120,7 +120,7 @@ def build_mdns_service_Packet(info: dict, ttl: int = 120, include_dns_sd_ptr: bo
     tls_fp = str(info.get("tls_sha256") or "")
     mac = str(info.get("mac") or "")
     os_name = str(info.get("os") or ("windows" if os.name == "nt" else "linux"))
-    version = str(info.get("version") or "2.4.0")
+    version = str(info.get("version") or "2.5.0")
 
     label = _sanitize_label(pc_name)
     instance_fqdn = f"{label}.{SERVICE_TYPE}"

@@ -366,9 +366,9 @@ final class AppStore: ObservableObject {
         return cookiePair
     }
 
-    private static let e2eSuite = "v2-p256-gcm"
+    nonisolated static let e2eSuite = "v2-p256-gcm"
 
-    private static func sealRelayE2E(payload: [String: Any], agentPubB64: String, agentId: String) throws -> ([String: Any], SymmetricKey) {
+    nonisolated static func sealRelayE2E(payload: [String: Any], agentPubB64: String, agentId: String) throws -> ([String: Any], SymmetricKey) {
         guard let agentPubRaw = Data(base64Encoded: agentPubB64), agentPubRaw.count == 65 else {
             throw RemoteError.serverError("Invalid Relay E2E P-256 public key")
         }

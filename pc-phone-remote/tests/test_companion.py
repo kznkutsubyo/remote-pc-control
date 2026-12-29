@@ -678,7 +678,7 @@ class ProHttpTests(unittest.TestCase):
         r2 = conn2.getresponse()
         admin_data = json.loads(r2.read().decode("utf-8"))
         self.assertEqual(r2.status, 200)
-        self.assertEqual(admin_data["app_version"], "2.4.0")
+        self.assertEqual(admin_data["app_version"], app.APP_VERSION)
         self.assertIn("custom_buttons", admin_data)
         self.assertIn("tls", admin_data)
         conn2.close()

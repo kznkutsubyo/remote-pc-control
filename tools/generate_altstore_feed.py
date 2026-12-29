@@ -32,7 +32,7 @@ def build_altstore_feed(
     ipa_size: int | None = None,
     ipa_sha256: str = "",
 ) -> dict:
-    clean_ver = version.lstrip("vV") or "2.4.0"
+    clean_ver = version.lstrip("vV") or "2.5.0"
     tag = f"v{clean_ver}"
     actual_size = int(ipa_size if ipa_size is not None else (ipa_path.stat().st_size if ipa_path and ipa_path.is_file() else 0))
     actual_sha = (ipa_sha256 or (sha256_file(ipa_path) if ipa_path and ipa_path.is_file() else "")).lower()
@@ -92,7 +92,7 @@ def build_altstore_feed(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate AltStore / SideStore apps.json feed")
-    parser.add_argument("--version", required=True, help="Release version, e.g. 2.4.0")
+    parser.add_argument("--version", required=True, help="Release version, e.g. 2.5.0")
     parser.add_argument("--ipa", type=Path, default=None, help="Path to built .ipa file")
     parser.add_argument("--output", type=Path, required=True, help="Destination apps.json path")
     parser.add_argument("--repo", default=DEFAULT_REPO)

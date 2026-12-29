@@ -1,4 +1,4 @@
-# PC Phone Remote 2.4.0
+# PC Phone Remote 2.5.0
 
 ## What's New
 
@@ -34,19 +34,20 @@
 - **Expanded Tests & CI**: 45 Python unit/integration tests, Android `MockWebServer`/crypto JUnit tests, iOS `PCPhoneRemoteTests` (XCTest), `windows-unlock/smoke-check.ps1` + `-DryRun` / `-Rollback` + `VM_SMOKE_CHECKLIST.md`, JS syntax checks, and `unslop-anything` CI checks.
 - **Packaging & Auto-Update**: Optional `--bundle-python-embed` / `-BundlePythonEmbed` self-contained Windows runtime packaging, SHA-256 verified GitHub Release self-update (`SHA256SUMS.txt`), and AltStore / SideStore `apps.json` feed generator (`tools/generate_altstore_feed.py`).
 
-### Existing 2.4.0 Core Features
+### Previous 2.4.0 Core Features
 - Live Unicode keyboard & hotkeys (`SendInput` / `wtype` / `xdotool`), real OS clipboard sync, CoreAudio/`pactl` audio output switcher & per-app mixer, WMI/DDC/CI brightness & screen-off, safe process termination, WoL diagnostics & UAC autofix, system tray QR popup & update checker, and Android Quick Settings Tiles + Home Screen Widget.
 
 ## Downloads
 
-- `PCPhoneRemote-v2.4.0.apk`: Android release (with R8 shrinking, CameraX + ML Kit QR, Quick Settings Tiles & Widget).
-- `PCPhoneRemote-v2.4.0.ipa`: Native iOS (`arm64`) unsigned IPA with QR scanner, WidgetKit & Siri Shortcuts (sideload via Sideloadly / AltStore / TrollStore).
+- `PCPhoneRemote-v2.5.0.apk`: Android release (with R8 shrinking, CameraX + ML Kit QR, Quick Settings Tiles & Widget).
+- `PCPhoneRemote-Wear-v2.5.0.apk`: Wear OS companion app (Lock, Play/Pause, Volume, Wake-on-LAN).
+- `PCPhoneRemote-v2.5.0.ipa`: Native iOS (`arm64`) unsigned IPA with QR scanner, WidgetKit & Siri Shortcuts (sideload via Sideloadly / AltStore / TrollStore).
 - `apps.json`: AltStore / SideStore source feed.
 - `PCPhoneRemote-Setup.exe`: Windows installer & animated desktop control center launcher.
 - `PCPhoneRemote-Linux-Installer.run`: per-user Linux installer.
-- `PCPhoneRemote-Windows-v2.4.0.zip`: portable Windows package and native x64 sign-in binaries.
-- `PCPhoneRemote-Relay-v2.4.0.zip`: self-hosted Relay v2 sources.
-- `PCPhoneRemote-iOS-Source-v2.4.0.zip`: SwiftUI sources for local Xcode signing/building (includes watchOS companion target).
+- `PCPhoneRemote-Windows-v2.5.0.zip`: portable Windows package and native x64 sign-in binaries.
+- `PCPhoneRemote-Relay-v2.5.0.zip`: self-hosted Relay v2 sources.
+- `PCPhoneRemote-iOS-Source-v2.5.0.zip`: SwiftUI sources for local Xcode signing/building (includes watchOS companion target).
 - `SHA256SUMS.txt`: download checksums.
 
-Container: `ghcr.io/kznkutsubyo/remote-pc-control-relay:2.4.0`.
+Container: `ghcr.io/kznkutsubyo/remote-pc-control-relay:2.5.0`.

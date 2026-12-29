@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  RELEASE_VERSION: '2.4.0'
+  RELEASE_VERSION: '2.5.0'
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -129,6 +129,9 @@ jobs:
           ./gradlew testDebugUnitTest lintDebug assembleRelease --no-daemon
           mkdir -p ../release-dist
           cp app/build/outputs/apk/release/app-release.apk "../release-dist/PCPhoneRemote-v$RELEASE_VERSION.apk"
+          if [ -f wear/build/outputs/apk/release/wear-release.apk ]; then
+            cp wear/build/outputs/apk/release/wear-release.apk "../release-dist/PCPhoneRemote-Wear-v$RELEASE_VERSION.apk"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
@@ -224,7 +227,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "v$RELEASE_VERSION" --json isDraft,assets > existing-release.json 2>/dev/null && jq -e '.isDraft == false and (.assets | length >= 9)' existing-release.json; then
+          if gh release view "v$RELEASE_VERSION" --json isDraft,assets > existing-release.json 2>/dev/null && jq -e '.isDraft == false and (.assets | length >= 10)' existing-release.json; then
             echo 'published=true' >> "$GITHUB_OUTPUT"
             echo 'Published downloads are retained; reruns do not replace released binaries.'
           else
