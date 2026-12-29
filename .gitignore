@@ -6,9 +6,11 @@ __pycache__/
 .venv/
 venv/
 env/
+pc-phone-remote/python-embed/
 
 # Runtime logs and local secrets
 *.log
+audit_log.json
 .env
 .env.*
 local.properties
@@ -47,3 +49,8 @@ release-dist/
 *.json.tmp
 *.xcodeproj/
 DerivedData/
+
+# Local planning & personal roadmaps (never commit to GitHub)
+LOCAL_IMPLEMENTATION_PLAN.md
+*.local.md
+.unslop-anything/

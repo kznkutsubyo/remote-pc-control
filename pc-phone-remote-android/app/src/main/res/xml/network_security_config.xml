@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Android domain-config entries do not match CIDR IP literals such as 192.168.x.x.
+         Base cleartext remains enabled at the OS layer for local IP connectivity, while
+         RemoteClient strictly rejects cleartext HTTP to any non-LAN / public internet host
+         and supports an optional Strict HTTPS-Only mode. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

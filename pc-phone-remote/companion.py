@@ -21,6 +21,19 @@ try:
 except ImportError:
     psutil = None
 
+from audit_and_scripts import (
+    clear_audit_events,
+    list_audit_events,
+    public_scripts_list,
+    record_audit_event,
+    run_verified_script,
+    sanitize_scripts_catalog,
+)
+from audio_stream import (
+    MAX_MIC_CHUNK_BYTES,
+    MIC_PLAYBACK,
+    get_audio_stream_capabilities,
+)
 from linux_support import (
     linux_handle_touchpad,
     linux_open_folder,
@@ -32,6 +45,7 @@ from linux_support import (
     linux_unlock_session,
     linux_unlock_status,
 )
+from presenter_overlay import update_laser
 from pro_features import (
     HOTKEYS,
     capture_screen_jpeg,
@@ -39,6 +53,7 @@ from pro_features import (
     get_display_brightness,
     kill_process_safe,
     list_audio_state,
+    list_display_modes,
     run_custom_button,
     sanitize_custom_buttons,
     send_hotkey,
@@ -46,6 +61,9 @@ from pro_features import (
     set_audio_output,
     set_clipboard_text,
     set_display_brightness,
+    set_display_refresh_rate,
+    set_monitor_profile,
+    set_night_light,
     tap_screen,
     turn_display_off,
     type_unicode_text,
@@ -54,6 +72,9 @@ from unlock_ipc import DEFAULT_CONTROL_PIPE, pipe_transact
 
 APP_DIR = Path(__file__).resolve().parent
 MAX_FILE = 8 * 1024 * 1024
+MAX_STREAM_FILE = 2 * 1024 * 1024 * 1024
+MAX_STREAM_FILE_HARD = 4 * 1024 * 1024 * 1024
+STREAM_CHUNK_SIZE = 256 * 1024
 MAX_BODY = 12 * 1024 * 1024
 ACTIONS = {
     "status",
@@ -77,6 +98,8 @@ ACTIONS = {
     "deck.run",
     "deck.custom_list",
     "deck.custom_run",
+    "deck.custom_save",
+    "deck.custom_delete",
     "wol.wake",
     "processes.list",
     "processes.kill",
@@ -89,9 +112,21 @@ ACTIONS = {
     "audio.list",
     "audio.set_output",
     "audio.set_app_volume",
+    "audio.stream_info",
+    "audio.mic_chunk",
+    "audio.mic_stop",
     "display.status",
     "display.brightness",
     "display.off",
+    "display.set_profile",
+    "display.night_light",
+    "display.modes",
+    "display.set_refresh_rate",
+    "presenter.laser",
+    "audit.list",
+    "audit.clear",
+    "scripts.list",
+    "scripts.run",
 }
 
 
@@ -271,8 +306,9 @@ class FeatureError(Exception):
 
 
 class Companion:
-    def __init__(self, config: dict | None = None, command_runner=None, unlock_pipe: str | None = None):
+    def __init__(self, config: dict | None = None, command_runner=None, unlock_pipe: str | None = None, config_path: Path | None = None):
         self.config = config or {}
+        self.config_path = Path(config_path).resolve() if config_path else (APP_DIR / "config.json")
         self.root = Path(self.config.get("share_dir") or APP_DIR / "shared").resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
@@ -280,6 +316,42 @@ class Companion:
         self.unlock_pipe = unlock_pipe or self.config.get("unlock_pipe") or DEFAULT_CONTROL_PIPE
         self.started = time.time()
         self._sync_downloads_mirror()
+
+    def _audit(self, category: str, action: str, client_meta: dict | None, detail: str = "", ok: bool = True) -> None:
+        meta = client_meta or {}
+        record_audit_event(
+            self.config_path.parent,
+            category=category,
+            action=action,
+            actor=str(meta.get("actor") or "Client"),
+            platform=str(meta.get("platform") or ""),
+            ip=str(meta.get("ip") or ""),
+            detail=detail,
+            ok=ok,
+        )
+
+    def _load_cfg_dict(self) -> dict:
+        if self.config_path.exists():
+            try:
+                loaded = json.loads(self.config_path.read_text("utf-8"))
+                if isinstance(loaded, dict):
+                    return loaded
+            except Exception:
+                pass
+        return dict(self.config) if isinstance(self.config, dict) else {}
+
+    def _save_cfg_key(self, key: str, value) -> None:
+        with self.lock:
+            self.config[key] = value
+            cfg = self._load_cfg_dict()
+            cfg[key] = value
+            try:
+                self.config_path.parent.mkdir(parents=True, exist_ok=True)
+                tmp = self.config_path.with_suffix(".json.tmp")
+                tmp.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), "utf-8")
+                tmp.replace(self.config_path)
+            except OSError:
+                pass
 
     def _sync_downloads_mirror(self) -> None:
         dl = self._downloads_mirror_dir()
@@ -305,6 +377,109 @@ class Companion:
         if target.is_symlink() or target.resolve().parent != self.root:
             raise FeatureError("File is outside the shared folder", 403)
         return target
+
+    def max_stream_file_bytes(self) -> int:
+        raw = self.config.get("max_stream_file_bytes")
+        try:
+            configured = int(raw) if raw is not None else MAX_STREAM_FILE
+        except (TypeError, ValueError):
+            configured = MAX_STREAM_FILE
+        return max(MAX_FILE, min(MAX_STREAM_FILE_HARD, configured))
+
+    def unique_file_path(self, name: object) -> Path:
+        base_target = self.file_path(name)
+        if not base_target.exists():
+            return base_target
+        stem = base_target.stem
+        suffix = base_target.suffix
+        for idx in range(1, 1000):
+            candidate_name = f"{stem} ({idx}){suffix}"
+            if len(candidate_name) > 180:
+                trim_len = max(1, 180 - len(f" ({idx}){suffix}"))
+                candidate_name = f"{stem[:trim_len]} ({idx}){suffix}"
+            candidate = self.file_path(candidate_name)
+            if not candidate.exists():
+                return candidate
+        raise FeatureError("Too many duplicate filenames in shared folder", 409)
+
+    def _mirror_saved_file(self, saved_path: Path) -> Path | None:
+        dl = self._downloads_mirror_dir()
+        if dl is None:
+            return None
+        dest = dl / saved_path.name
+        try:
+            if dest.exists():
+                dest.unlink()
+            try:
+                os.link(saved_path, dest)
+            except OSError:
+                shutil.copy2(saved_path, dest)
+        except OSError:
+            pass
+        return dl
+
+    def save_stream_upload(
+        self,
+        requested_name: object,
+        reader,
+        expected_length: int | None = None,
+    ) -> dict:
+        self.file_path(requested_name)
+        max_bytes = self.max_stream_file_bytes()
+        if expected_length is not None:
+            if expected_length < 0 or expected_length > max_bytes:
+                raise FeatureError(f"File exceeds streaming limit ({max_bytes // (1024 * 1024)} MiB)", 413)
+            if shutil.disk_usage(self.root).free < expected_length + 32 * 1024 * 1024:
+                raise FeatureError("Not enough disk space", 507)
+        elif shutil.disk_usage(self.root).free < 32 * 1024 * 1024:
+            raise FeatureError("Not enough disk space", 507)
+
+        tmp_path = self.root / f".upload-{uuid.uuid4().hex}.tmp"
+        total_written = 0
+        completed = False
+        try:
+            with tmp_path.open("wb") as out_fh:
+                while True:
+                    to_read = STREAM_CHUNK_SIZE
+                    if expected_length is not None:
+                        remaining = expected_length - total_written
+                        if remaining <= 0:
+                            break
+                        to_read = min(to_read, remaining)
+                    chunk = reader.read(to_read)
+                    if not chunk:
+                        break
+                    total_written += len(chunk)
+                    if total_written > max_bytes:
+                        raise FeatureError(f"File exceeds streaming limit ({max_bytes // (1024 * 1024)} MiB)", 413)
+                    out_fh.write(chunk)
+            if expected_length is not None and total_written != expected_length:
+                raise FeatureError("Incomplete file upload", 400)
+
+            with self.lock:
+                final_target = self.unique_file_path(requested_name)
+                tmp_path.replace(final_target)
+                completed = True
+                dl = self._mirror_saved_file(final_target)
+            return {
+                "ok": True,
+                "name": final_target.name,
+                "size": total_written,
+                "share_dir": str(self.root),
+                "downloads_dir": str(dl) if dl else str(self.root),
+            }
+        finally:
+            if not completed:
+                try:
+                    tmp_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+
+    def open_download_target(self, name: object) -> tuple[Path, int]:
+        target = self.file_path(name)
+        if not target.exists() or not target.is_file() or target.is_symlink():
+            raise FeatureError("File not found", 404)
+        return target, target.stat().st_size
 
     def _call_unlock_service(self, req: dict, auto_start: bool = True) -> dict:
         resp = pipe_transact(req, pipe_name=self.unlock_pipe, auto_start=auto_start)
@@ -357,7 +532,7 @@ class Companion:
         except OSError:
             return None
 
-    def dispatch(self, payload: dict) -> dict:
+    def dispatch(self, payload: dict, client_meta: dict | None = None) -> dict:
         if not isinstance(payload, dict) or not isinstance(payload.get("action"), str) or payload["action"] not in ACTIONS:
             raise FeatureError("Unsupported action")
         action = payload["action"]
@@ -375,6 +550,8 @@ class Companion:
             return {
                 "files": files,
                 "max_file_bytes": MAX_FILE,
+                "max_stream_file_bytes": self.max_stream_file_bytes(),
+                "streaming_files": True,
                 "share_dir": str(self.root),
                 "downloads_dir": str(dl) if dl else str(self.root),
             }
@@ -403,6 +580,7 @@ class Companion:
                         (dl / target.name).write_bytes(data)
                     except OSError:
                         pass
+            self._audit("file", "files.put", client_meta, detail=f"{target.name} ({len(data)} B)")
             return {
                 "name": target.name,
                 "size": len(data),
@@ -434,6 +612,7 @@ class Companion:
                 raise FeatureError("File not found", 404) from None
             if len(data) > MAX_FILE:
                 raise FeatureError("File limit is 8 MiB", 413)
+            self._audit("file", "files.get", client_meta, detail=f"{target.name} ({len(data)} B)")
             return {"name": target.name, "data": base64.b64encode(data).decode("ascii")}
         if action == "note.get":
             with self.lock:
@@ -492,6 +671,7 @@ class Companion:
             result = subprocess.run(args, capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
             if result.returncode:
                 raise FeatureError("Windows rejected the timer (already scheduled, none active, or insufficient rights)", 409)
+            self._audit("power", action, client_meta, detail=str(payload.get("minutes") or "cancel"))
             return {"scheduled": action == "timer.set", "minutes": payload.get("minutes")}
         if action == "command":
             if not isinstance(payload.get("command"), str) or payload["command"] not in {"mute", "lock", "sleep", "restart", "shutdown"}:
@@ -499,6 +679,7 @@ class Companion:
             if self.command_runner is None:
                 raise FeatureError("Command runner unavailable", 503)
             self.command_runner(payload["command"])
+            self._audit("power", f"command.{payload['command']}", client_meta, detail=payload["command"])
             return {"sent": True}
 
         # ------------------------------------------------ Native Phone Windows Unlock
@@ -509,7 +690,7 @@ class Companion:
             for field in ("enroll_token", "device_id", "phone_pub", "signature"):
                 if not isinstance(payload.get(field), str) or not payload.get(field):
                     raise FeatureError(f"Missing {field}", 400)
-            return self._call_unlock_service({
+            res = self._call_unlock_service({
                 "op": "enroll.complete",
                 "enroll_token": payload["enroll_token"],
                 "device_id": payload["device_id"],
@@ -517,6 +698,8 @@ class Companion:
                 "phone_pub": payload["phone_pub"],
                 "signature": payload["signature"],
             })
+            self._audit("unlock", "unlock.enroll", client_meta, detail=str(payload.get("device_name") or ""))
+            return res
 
         if action == "unlock.challenge":
             return self._call_unlock_service({"op": "unlock.challenge"})
@@ -537,12 +720,15 @@ class Companion:
                 "ciphertext": str(payload["ciphertext"]),
                 "signature": str(payload["signature"]),
             }
-            return self._call_unlock_service(req)
+            res = self._call_unlock_service(req)
+            self._audit("unlock", "unlock.submit", client_meta, detail=str(payload["device_id"]))
+            return res
 
         if action == "unlock.linux":
             if os.name == "nt":
                 raise FeatureError("unlock.linux is only for Linux hosts", 400)
             ok, msg = linux_unlock_session()
+            self._audit("unlock", "unlock.linux", client_meta, detail=msg, ok=ok)
             if not ok:
                 raise FeatureError(msg, 409)
             return {"ok": True, "unlocked": True, "message": msg}
@@ -584,7 +770,9 @@ class Companion:
             if type(pid) is not int:
                 raise FeatureError("Valid integer PID is required", 400)
             try:
-                return kill_process_safe(pid)
+                res = kill_process_safe(pid)
+                self._audit("process", "processes.kill", client_meta, detail=f"{res.get('name', '')} ({pid})")
+                return res
             except PermissionError as exc:
                 raise FeatureError(str(exc), 403) from None
             except FileNotFoundError as exc:
@@ -702,20 +890,133 @@ class Companion:
                 raise FeatureError(str(exc), 400) from None
             except Exception as exc:
                 raise FeatureError(str(exc), 501) from None
+        if action == "deck.custom_save":
+            current_list = self._get_custom_buttons()
+            if isinstance(payload.get("buttons"), list):
+                incoming = payload["buttons"]
+            elif isinstance(payload.get("button"), dict):
+                one = dict(payload["button"])
+                one_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(one.get("id") or ""))[:32] or f"btn_{uuid.uuid4().hex[:6]}"
+                one["id"] = one_id
+                incoming = [b for b in current_list if b["id"] != one_id] + [one]
+            else:
+                raise FeatureError("Provide 'button' object or 'buttons' list", 400)
+            existing_apps = {b["id"]: b["target"] for b in current_list if b.get("kind") == "app"}
+            for raw_item in incoming:
+                if isinstance(raw_item, dict) and str(raw_item.get("kind") or "").lower() == "app":
+                    rid = str(raw_item.get("id") or "")
+                    rtgt = str(raw_item.get("target") or "").strip()
+                    if existing_apps.get(rid) != rtgt:
+                        raise FeatureError("New 'app' buttons can only be created from local Desktop Control Center", 403)
+            clean_buttons = sanitize_custom_buttons(incoming)
+            self._save_cfg_key("custom_buttons", clean_buttons)
+            self._audit("deck", "deck.custom_save", client_meta, detail=f"{len(clean_buttons)} buttons")
+            return {"ok": True, "buttons": clean_buttons, "hotkeys": sorted(HOTKEYS.keys())}
+        if action == "deck.custom_delete":
+            bid = str(payload.get("id") or "").strip()
+            if not bid:
+                raise FeatureError("Button id is required", 400)
+            current_list = self._get_custom_buttons()
+            kept = [b for b in current_list if b["id"] != bid]
+            if len(kept) == len(current_list):
+                raise FeatureError("Custom button not found", 404)
+            self._save_cfg_key("custom_buttons", kept)
+            self._audit("deck", "deck.custom_delete", client_meta, detail=bid)
+            return {"ok": True, "buttons": kept}
+        if action == "display.set_profile":
+            try:
+                return set_monitor_profile(str(payload.get("profile") or ""))
+            except ValueError as exc:
+                raise FeatureError(str(exc), 400) from None
+            except Exception as exc:
+                raise FeatureError(str(exc), 501) from None
+        if action == "display.night_light":
+            try:
+                warmth = int(payload.get("warmth", 65) or 65)
+                return set_night_light(bool(payload.get("enabled")), warmth=warmth)
+            except (TypeError, ValueError) as exc:
+                raise FeatureError(str(exc), 400) from None
+            except Exception as exc:
+                raise FeatureError(str(exc), 501) from None
+        if action == "display.modes":
+            return list_display_modes()
+        if action == "display.set_refresh_rate":
+            try:
+                return set_display_refresh_rate(int(payload.get("hz")))
+            except (TypeError, ValueError) as exc:
+                raise FeatureError(str(exc), 400) from None
+            except Exception as exc:
+                raise FeatureError(str(exc), 501) from None
+        if action == "presenter.laser":
+            if self.session_locked() is True:
+                raise FeatureError("Laser pointer requires an unlocked session", 409)
+            try:
+                active = bool(payload.get("active", False))
+                nx = float(payload.get("nx", 0.5))
+                ny = float(payload.get("ny", 0.5))
+                mon = int(payload.get("monitor", 0) or 0)
+                return update_laser(active=active, nx=nx, ny=ny, monitor_idx=mon)
+            except (TypeError, ValueError) as exc:
+                raise FeatureError(str(exc), 400) from None
+        if action == "audio.stream_info":
+            return get_audio_stream_capabilities()
+        if action == "audio.mic_chunk":
+            b64 = payload.get("pcm_b64")
+            if not isinstance(b64, str) or not b64:
+                raise FeatureError("pcm_b64 is required", 400)
+            if len(b64) > (MAX_MIC_CHUNK_BYTES + 2) // 3 * 4:
+                raise FeatureError("Audio chunk exceeds 256 KiB limit", 413)
+            try:
+                pcm_raw = base64.b64decode(b64, validate=True)
+                sr = int(payload.get("rate", 16000) or 16000)
+                ch = int(payload.get("channels", 1) or 1)
+                return MIC_PLAYBACK.write_pcm_chunk(pcm_raw, sample_rate=sr, channels=ch)
+            except (binascii.Error, ValueError) as exc:
+                raise FeatureError(str(exc) or "Invalid audio encoding", 400) from None
+            except Exception as exc:
+                raise FeatureError(str(exc), 501) from None
+        if action == "audio.mic_stop":
+            return MIC_PLAYBACK.stop()
+        if action == "audit.list":
+            limit = int(payload.get("limit", 60) or 60)
+            return {"ok": True, "events": list_audit_events(self.config_path.parent, limit=limit)}
+        if action == "audit.clear":
+            removed = clear_audit_events(self.config_path.parent)
+            return {"ok": True, "cleared": removed}
+        if action == "scripts.list":
+            return {"ok": True, "scripts": public_scripts_list(self._get_scripts_catalog())}
+        if action == "scripts.run":
+            sid = str(payload.get("id") or "").strip()
+            confirmed = bool(payload.get("confirmed", False))
+            if not sid:
+                raise FeatureError("Script id is required", 400)
+            try:
+                res = run_verified_script(self._get_scripts_catalog(), sid, confirmed=confirmed)
+                self._audit("script", "scripts.run", client_meta, detail=f"{res['name']} (rc={res['exit_code']})", ok=bool(res["ok"]))
+                return res
+            except ValueError as exc:
+                raise FeatureError(str(exc), 404) from None
+            except PermissionError as exc:
+                raise FeatureError(str(exc), 409) from None
+            except Exception as exc:
+                raise FeatureError(str(exc), 500) from None
 
         raise FeatureError("Unsupported action")
 
     def _get_custom_buttons(self) -> list[dict]:
         if isinstance(self.config.get("custom_buttons"), list):
             return sanitize_custom_buttons(self.config.get("custom_buttons"))
-        cfg_path = APP_DIR / "config.json"
-        if cfg_path.exists():
-            try:
-                loaded = json.loads(cfg_path.read_text("utf-8"))
-                if isinstance(loaded, dict) and isinstance(loaded.get("custom_buttons"), list):
-                    return sanitize_custom_buttons(loaded["custom_buttons"])
-            except Exception:
-                pass
+        cfg = self._load_cfg_dict()
+        if isinstance(cfg.get("custom_buttons"), list):
+            return sanitize_custom_buttons(cfg["custom_buttons"])
+        return []
+
+    def _get_scripts_catalog(self) -> list[dict]:
+        if isinstance(self.config.get("scripts_catalog"), list):
+            return sanitize_scripts_catalog(self.config.get("scripts_catalog"))
+        cfg = self._load_cfg_dict()
+        if isinstance(cfg.get("scripts_catalog"), list):
+            return sanitize_scripts_catalog(cfg["scripts_catalog"])
         return []
 
     def _handle_touchpad(self, payload: dict) -> dict:
@@ -764,12 +1065,47 @@ class Companion:
                 delta = max(-1200, min(1200, int(payload.get("dy", 0)) * 120))
             run_on_input_desktop(lambda: ctypes.windll.user32.mouse_event(0x0800, 0, 0, delta, 0))
             return {"sent": True}
+        if kind == "zoom":
+            delta = max(-1200, min(1200, int(payload.get("delta", 120) or 120)))
+            def _do_zoom() -> None:
+                u = ctypes.windll.user32
+                u.keybd_event(0x11, 0, 0, 0)
+                u.mouse_event(0x0800, 0, 0, delta, 0)
+                u.keybd_event(0x11, 0, 2, 0)
+            run_on_input_desktop(_do_zoom)
+            return {"sent": True}
+        if kind == "drag_start":
+            run_on_input_desktop(lambda: ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0))
+            return {"sent": True, "dragging": True}
+        if kind == "drag_end":
+            run_on_input_desktop(lambda: ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0))
+            return {"sent": True, "dragging": False}
+        if kind == "gesture":
+            g = str(payload.get("gesture") or "")
+            combo_vks = {
+                "three_up": [0x5B, 0x09],          # Win+Tab (Task View)
+                "three_down": [0x5B, 0x44],        # Win+D (Show Desktop)
+                "three_left": [0x5B, 0x11, 0x27],  # Win+Ctrl+Right (Next Desktop)
+                "three_right": [0x5B, 0x11, 0x25], # Win+Ctrl+Left (Prev Desktop)
+            }.get(g)
+            if not combo_vks:
+                raise FeatureError("Unsupported gesture", 400)
+            def _do_gesture() -> None:
+                u = ctypes.windll.user32
+                for vk in combo_vks:
+                    u.keybd_event(vk, 0, 0, 0)
+                time.sleep(0.025)
+                for vk in reversed(combo_vks):
+                    u.keybd_event(vk, 0, 2, 0)
+            run_on_input_desktop(_do_gesture)
+            return {"sent": True, "gesture": g}
         if kind == "key":
             vk_map = {
                 "space": 0x20, "enter": 0x0D, "backspace": 0x08,
                 "escape": 0x1B, "esc": 0x1B,
                 "left": 0x25, "up": 0x26, "right": 0x27, "down": 0x28,
                 "page_up": 0x21, "page_down": 0x22, "f5": 0x74,
+                "blackout": 0x42, "home": 0x24, "end": 0x23,
             }
             key = payload.get("key")
             if key not in vk_map:
@@ -922,6 +1258,8 @@ class Companion:
             "api_version": 3,
             "locked": self.session_locked(),
             "max_file_bytes": MAX_FILE,
+            "max_stream_file_bytes": self.max_stream_file_bytes(),
+            "streaming_files": True,
             "share_dir": str(self.root),
             "downloads_dir": str(dl) if dl else str(self.root),
             "mac": self.config.get("mac") or primary_mac_address(),

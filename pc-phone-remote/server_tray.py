@@ -15,7 +15,7 @@ from pathlib import Path
 import pystray
 from PIL import Image, ImageDraw
 from companion import Companion, load_config
-from pro_features import check_github_updates, set_clipboard_text
+from pro_features import apply_verified_github_update, check_github_updates, set_clipboard_text
 
 APP_DIR = Path(__file__).resolve().parent
 APP_FILE = APP_DIR / "app.py"
@@ -176,8 +176,13 @@ def check_updates_async(icon: pystray.Icon) -> None:
             return
         if res.get("update_available"):
             latest = res.get("latest_version")
-            icon.notify(f"Доступна новая версия v{latest}! Открываю страницу загрузки…", "PC Phone Remote")
-            webbrowser.open(str(res.get("release_url") or ""))
+            icon.notify(f"Найдена v{latest}! Проверяю SHA-256 и запускаю обновление…", "PC Phone Remote")
+            applied = apply_verified_github_update()
+            if applied.get("ok") and applied.get("updated"):
+                icon.notify(str(applied.get("message") or f"Обновление до v{latest} запущено"), "PC Phone Remote")
+            else:
+                icon.notify(f"Автообновление недоступно ({applied.get('error', '')[:60]}), открываю GitHub…", "PC Phone Remote")
+                webbrowser.open(str(res.get("release_url") or ""))
         else:
             icon.notify(f"Установлена актуальная версия v{res.get('current_version')}", "PC Phone Remote")
 

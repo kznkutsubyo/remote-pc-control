@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tr_copy_text" formatted="false">コピー</string>
+    <string name="tr_done" formatted="false">完了</string>
+    <string name="tr_download" formatted="false">端末に保存</string>
+    <string name="tr_edit" formatted="false">編集</string>
+    <string name="tr_exchange" formatted="false">転送</string>
+    <string name="tr_media" formatted="false">音楽と音量</string>
+    <string name="tr_memory" formatted="false">メモリ</string>
+    <string name="tr_motion_title" formatted="false">アニメーション</string>
+    <string name="tr_online" formatted="false">接続済み</string>
+    <string name="tr_recent" formatted="false">最近の操作</string>
+    <string name="tr_refresh" formatted="false">更新</string>
+    <string name="tr_remote_login" formatted="false">Windowsにサインイン</string>
+    <string name="tr_send_file" formatted="false">PCにファイルを送信</string>
+    <string name="tr_shared_files" formatted="false">共有ファイル</string>
+    <string name="tr_shared_text" formatted="false">共有テキスト</string>
+    <string name="tr_tab_devices" formatted="false">デバイス</string>
+    <string name="tr_tab_remote" formatted="false">リモコン</string>
+    <string name="tr_tab_settings" formatted="false">設定</string>
+    <string name="tr_timer" formatted="false">タイマー</string>
+    <string name="tr_uptime" formatted="false">稼働時間</string>
+</resources>

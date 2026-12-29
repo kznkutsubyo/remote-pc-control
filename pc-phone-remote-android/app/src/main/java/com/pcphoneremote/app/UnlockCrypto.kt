@@ -85,7 +85,8 @@ object UnlockCrypto {
         val host: String,
         val port: String,
         val pin: String,
-        val pcName: String
+        val pcName: String,
+        val tlsFingerprint: String = ""
     )
 
     private fun prefs(context: Context): SharedPreferences =
@@ -166,7 +167,8 @@ object UnlockCrypto {
                     host = obj.optString("host", ""),
                     port = obj.optString("port", "8765"),
                     pin = obj.optString("pin", ""),
-                    pcName = obj.optString("name", "")
+                    pcName = obj.optString("name", ""),
+                    tlsFingerprint = RemoteClient.normalizeFingerprint(obj.optString("tls_fp", ""))
                 )
             } else {
                 val uri = Uri.parse(trimmed)
@@ -188,7 +190,8 @@ object UnlockCrypto {
                     host = uri.getQueryParameter("host") ?: "",
                     port = uri.getQueryParameter("port") ?: "8765",
                     pin = uri.getQueryParameter("pin") ?: "",
-                    pcName = uri.getQueryParameter("name") ?: ""
+                    pcName = uri.getQueryParameter("name") ?: "",
+                    tlsFingerprint = RemoteClient.normalizeFingerprint(uri.getQueryParameter("tls_fp") ?: "")
                 )
             }
         } catch (_: Exception) {
@@ -749,14 +752,26 @@ object UnlockCrypto {
         val host: String,
         val port: Int,
         val mac: String,
-        val os: String
+        val os: String,
+        val https: Boolean = false,
+        val tlsFingerprint: String = ""
     )
 
-    fun discoverLocalPcs(timeoutMs: Int = 1800): List<DiscoveredPc> {
+    @JvmOverloads
+    fun discoverLocalPcs(timeoutMs: Int = 1800, context: Context? = null): List<DiscoveredPc> {
         val found = java.util.concurrent.ConcurrentHashMap<String, DiscoveredPc>()
         val localIps = LinkedHashSet<String>()
         val broadcastTargets = LinkedHashSet<String>()
         broadcastTargets.add("255.255.255.255")
+
+        val mdnsThread = if (context != null) {
+            Thread({
+                discoverViaNsd(context.applicationContext, found, timeoutMs)
+            }, "pcpr-nsd-mdns").apply {
+                isDaemon = true
+                start()
+            }
+        } else null
 
         try {
             val ifaces = java.net.NetworkInterface.getNetworkInterfaces()
@@ -805,8 +820,10 @@ object UnlockCrypto {
                             val name = json.optString("name").trim().ifEmpty { host }
                             val mac = json.optString("mac").trim()
                             val os = json.optString("os", "windows").trim()
+                            val isHttps = json.optBoolean("https", false)
+                            val tlsFp = RemoteClient.normalizeFingerprint(json.optString("tls_sha256", ""))
                             if (host.isNotBlank() && host != "127.0.0.1") {
-                                found["$host:$port"] = DiscoveredPc(name, host, port, mac, os)
+                                found["$host:$port"] = DiscoveredPc(name, host, port, mac, os, isHttps, tlsFp)
                             }
                         }
                     } catch (_: java.net.SocketTimeoutException) {
@@ -837,6 +854,7 @@ object UnlockCrypto {
                 try {
                     for (candidateIp in candidates) {
                         pool.submit {
+                            var matched = false
                             try {
                                 val conn = java.net.URL("http://$candidateIp:8765/api/discover")
                                     .openConnection() as java.net.HttpURLConnection
@@ -852,11 +870,26 @@ object UnlockCrypto {
                                         val name = json.optString("name").trim().ifEmpty { host }
                                         val mac = json.optString("mac").trim()
                                         val os = json.optString("os", "windows").trim()
-                                        found["$host:$port"] = DiscoveredPc(name, host, port, mac, os)
+                                        val isHttps = json.optBoolean("https", false)
+                                        val tlsFp = RemoteClient.normalizeFingerprint(json.optString("tls_sha256", ""))
+                                        found["$host:$port"] = DiscoveredPc(name, host, port, mac, os, isHttps, tlsFp)
+                                        matched = true
                                     }
                                 }
                                 conn.disconnect()
                             } catch (_: Exception) {}
+                            if (!matched) {
+                                val httpsJson = RemoteClient.probeHttpsDiscover("https://$candidateIp:8765/api/discover", 350, 400)
+                                if (httpsJson != null && httpsJson.optBoolean("ok", false)) {
+                                    val host = httpsJson.optString("host").trim().ifEmpty { candidateIp }
+                                    val port = httpsJson.optInt("port", 8765).coerceIn(1, 65535)
+                                    val name = httpsJson.optString("name").trim().ifEmpty { host }
+                                    val mac = httpsJson.optString("mac").trim()
+                                    val os = httpsJson.optString("os", "windows").trim()
+                                    val tlsFp = RemoteClient.normalizeFingerprint(httpsJson.optString("tls_sha256", ""))
+                                    found["$host:$port"] = DiscoveredPc(name, host, port, mac, os, true, tlsFp)
+                                }
+                            }
                         }
                     }
                     pool.shutdown()
@@ -867,6 +900,108 @@ object UnlockCrypto {
             }
         }
 
+        try {
+            mdnsThread?.join(500L)
+        } catch (_: Exception) {}
+
         return found.values.sortedBy { it.name.lowercase(java.util.Locale.ROOT) }
+    }
+
+    private fun recordNsdServiceInfo(
+        info: android.net.nsd.NsdServiceInfo,
+        resolvedHostIp: String,
+        found: java.util.concurrent.ConcurrentHashMap<String, DiscoveredPc>
+    ) {
+        val attrs = info.attributes ?: emptyMap()
+        fun attrStr(key: String): String {
+            val raw = attrs[key] ?: return ""
+            return String(raw, java.nio.charset.StandardCharsets.UTF_8).trim()
+        }
+        val host = attrStr("host").ifEmpty { resolvedHostIp }.trim()
+        if (host.isEmpty() || host == "127.0.0.1") return
+        val port = attrStr("port").toIntOrNull()?.takeIf { it in 1..65535 } ?: info.port.takeIf { it in 1..65535 } ?: 8765
+        val name = attrStr("name").ifEmpty { info.serviceName ?: host }.trim()
+        val mac = attrStr("mac")
+        val os = attrStr("os").ifEmpty { "windows" }
+        val isHttps = attrStr("https").let { it == "1" || it.equals("true", ignoreCase = true) }
+        val tlsFp = RemoteClient.normalizeFingerprint(attrStr("fp"))
+        found["$host:$port"] = DiscoveredPc(name, host, port, mac, os, isHttps, tlsFp)
+    }
+
+    private fun discoverViaNsd(
+        appContext: Context,
+        found: java.util.concurrent.ConcurrentHashMap<String, DiscoveredPc>,
+        timeoutMs: Int
+    ) {
+        val nsd = appContext.getSystemService(Context.NSD_SERVICE) as? android.net.nsd.NsdManager ?: return
+        val queue = java.util.concurrent.LinkedBlockingQueue<android.net.nsd.NsdServiceInfo>()
+        val activeCallbacks = java.util.concurrent.CopyOnWriteArrayList<Any>()
+        val directExecutor = java.util.concurrent.Executor { r -> r.run() }
+
+        val discoveryListener = object : android.net.nsd.NsdManager.DiscoveryListener {
+            override fun onDiscoveryStarted(regType: String) {}
+            override fun onServiceFound(service: android.net.nsd.NsdServiceInfo) {
+                queue.offer(service)
+            }
+            override fun onServiceLost(service: android.net.nsd.NsdServiceInfo) {}
+            override fun onDiscoveryStopped(serviceType: String) {}
+            override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {}
+            override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) {}
+        }
+
+        try {
+            nsd.discoverServices("_pcphoneremote._tcp.", android.net.nsd.NsdManager.PROTOCOL_DNS_SD, discoveryListener)
+            val deadline = System.currentTimeMillis() + timeoutMs.coerceAtLeast(800)
+            while (System.currentTimeMillis() < deadline) {
+                val waitMs = (deadline - System.currentTimeMillis()).coerceIn(50L, 250L)
+                val svc = queue.poll(waitMs, java.util.concurrent.TimeUnit.MILLISECONDS) ?: continue
+                if (android.os.Build.VERSION.SDK_INT >= 34) {
+                    val latch = java.util.concurrent.CountDownLatch(1)
+                    val cb = object : android.net.nsd.NsdManager.ServiceInfoCallback {
+                        override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {
+                            latch.countDown()
+                        }
+                        override fun onServiceUpdated(serviceInfo: android.net.nsd.NsdServiceInfo) {
+                            val addr = serviceInfo.hostAddresses.firstOrNull { !it.isLoopbackAddress }
+                            val ip = addr?.hostAddress ?: ""
+                            recordNsdServiceInfo(serviceInfo, ip, found)
+                            latch.countDown()
+                        }
+                        override fun onServiceLost() {}
+                        override fun onServiceInfoCallbackUnregistered() {}
+                    }
+                    try {
+                        nsd.registerServiceInfoCallback(svc, directExecutor, cb)
+                        activeCallbacks.add(cb)
+                        latch.await(450L, java.util.concurrent.TimeUnit.MILLISECONDS)
+                    } catch (_: Exception) {}
+                } else {
+                    val latch = java.util.concurrent.CountDownLatch(1)
+                    @Suppress("DEPRECATION")
+                    nsd.resolveService(svc, object : android.net.nsd.NsdManager.ResolveListener {
+                        override fun onResolveFailed(serviceInfo: android.net.nsd.NsdServiceInfo, errorCode: Int) {
+                            latch.countDown()
+                        }
+                        override fun onServiceResolved(serviceInfo: android.net.nsd.NsdServiceInfo) {
+                            @Suppress("DEPRECATION")
+                            val ip = serviceInfo.host?.hostAddress ?: ""
+                            recordNsdServiceInfo(serviceInfo, ip, found)
+                            latch.countDown()
+                        }
+                    })
+                    latch.await(450L, java.util.concurrent.TimeUnit.MILLISECONDS)
+                }
+            }
+        } catch (_: Exception) {
+        } finally {
+            try { nsd.stopServiceDiscovery(discoveryListener) } catch (_: Exception) {}
+            if (android.os.Build.VERSION.SDK_INT >= 34) {
+                for (cb in activeCallbacks) {
+                    try {
+                        nsd.unregisterServiceInfoCallback(cb as android.net.nsd.NsdManager.ServiceInfoCallback)
+                    } catch (_: Exception) {}
+                }
+            }
+        }
     }
 }

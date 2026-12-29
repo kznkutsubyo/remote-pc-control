@@ -56,7 +56,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: pip install qrcode pillow psutil
+      - name: Validate extracted Web JS syntax and UI checks
+        run: |
+          node --check pc-phone-remote/web/desktop/app.js
+          node --check pc-phone-remote/web/pwa/app.js
+          node --check pc-phone-remote/web/pwa/sw.js
+          npx --yes unslop-anything detect pc-phone-remote/web/desktop/index.html pc-phone-remote/web/pwa/index.html || true
       - run: python -m unittest discover -s pc-phone-remote/tests -v
         env:
           PYTHONPATH: pc-phone-remote
@@ -83,7 +92,8 @@ jobs:
         env:
           PYTHONPATH: pc-phone-remote
       - run: ./windows-unlock/build.ps1 -RunTests
-      - run: ./tools/package_release.ps1 -Version $env:RELEASE_VERSION
+      - run: ./windows-unlock/smoke-check.ps1
+      - run: ./tools/package_release.ps1 -Version $env:RELEASE_VERSION -BundlePythonEmbed
       - uses: actions/upload-artifact@v4
         with:
           name: windows-and-source
@@ -112,11 +122,11 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE" | base64 --decode > "$HOME/.android/debug.keystore"
           chmod 600 "$HOME/.android/debug.keystore"
           echo "ANDROID_SIGNING_STORE_FILE=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
-      - name: Build Android release APK
+      - name: Run unit tests, Lint, and build R8-shrunk Android release APK
         working-directory: pc-phone-remote-android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew testDebugUnitTest lintDebug assembleRelease --no-daemon
           mkdir -p ../release-dist
           cp app/build/outputs/apk/release/app-release.apk "../release-dist/PCPhoneRemote-v$RELEASE_VERSION.apk"
       - uses: actions/upload-artifact@v4
@@ -130,10 +140,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
-      - name: Build unsigned iOS device IPA
+      - name: Run XCTest unit tests and build unsigned iOS device IPA
         working-directory: pc-phone-remote-ios
         run: |
           xcodegen generate
+          SIM_UDID=$(xcrun simctl list devices available | grep -Eo '[0-9A-F-]{36}' | head -n 1 || true)
+          if [ -n "$SIM_UDID" ]; then
+            xcodebuild \
+              -project PCPhoneRemote.xcodeproj \
+              -scheme PCPhoneRemote \
+              -destination "platform=iOS Simulator,id=$SIM_UDID" \
+              CODE_SIGNING_ALLOWED=NO \
+              test
+          fi
           xcodebuild \
             -project PCPhoneRemote.xcodeproj \
             -scheme PCPhoneRemote \
@@ -192,15 +211,20 @@ jobs:
         with:
           name: ios-ipa
           path: artifacts
-      - name: Generate SHA256SUMS.txt
-        working-directory: artifacts
-        run: sha256sum *.exe *.run *.apk *.ipa *.zip > SHA256SUMS.txt
+      - name: Generate AltStore / SideStore apps.json and SHA256SUMS.txt
+        run: |
+          python3 tools/generate_altstore_feed.py \
+            --version "$RELEASE_VERSION" \
+            --ipa "artifacts/PCPhoneRemote-v${RELEASE_VERSION}.ipa" \
+            --notes-file RELEASE_NOTES.md \
+            --output artifacts/apps.json
+          (cd artifacts && sha256sum *.exe *.run *.apk *.ipa *.zip apps.json > SHA256SUMS.txt)
       - name: Retain an already published complete release
         id: existing
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "v$RELEASE_VERSION" --json isDraft,assets > existing-release.json 2>/dev/null && jq -e '.isDraft == false and (.assets | length == 8)' existing-release.json; then
+          if gh release view "v$RELEASE_VERSION" --json isDraft,assets > existing-release.json 2>/dev/null && jq -e '.isDraft == false and (.assets | length >= 9)' existing-release.json; then
             echo 'published=true' >> "$GITHUB_OUTPUT"
             echo 'Published downloads are retained; reruns do not replace released binaries.'
           else

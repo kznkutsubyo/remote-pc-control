@@ -19,6 +19,7 @@ struct ParsedEnrollUri {
     let port: String
     let pcName: String
     let pin: String
+    let tlsFingerprint: String
 
     var isPinMode: Bool {
         !pinSplitKeyB64.isEmpty && !pinSaltB64.isEmpty && !pinTagB64.isEmpty
@@ -106,7 +107,8 @@ enum UnlockCrypto {
             host: params["host"] ?? "",
             port: params["port"] ?? "8765",
             pcName: params["name"] ?? "PC",
-            pin: params["pin"] ?? ""
+            pin: params["pin"] ?? "",
+            tlsFingerprint: ProfileStore.normalizeFingerprint(params["tls_fp"] ?? "")
         )
     }
 

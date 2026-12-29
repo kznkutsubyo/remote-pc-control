@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PC Remote">
+  <meta name="theme-color" content="#08090D">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <title>PC Phone Remote Pro</title>
+  <style>
+/*__STYLES_CSS__*/
+</style>
+</head>
+<body>
+  <!-- Unified PCPR Duotone Stroke SVG Icon Pack -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="ico-remote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="4" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="9" r="2.2"/><path d="M9 15h6M12 15v2"/></symbol>
+    <symbol id="ico-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2.5" fill="currentColor" fill-opacity="0.12"/><path d="M8 20.5h8M12 17v3.5"/></symbol>
+    <symbol id="ico-studio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.16"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.16"/></symbol>
+    <symbol id="ico-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="currentColor" fill-opacity="0.14"/></symbol>
+    <symbol id="ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity="0.16"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="ico-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" fill="currentColor" fill-opacity="0.14"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="ico-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5" fill="currentColor" fill-opacity="0.14"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/></symbol>
+    <symbol id="ico-sleep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z" fill="currentColor" fill-opacity="0.16"/></symbol>
+    <symbol id="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.16"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="ico-screen-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12.5" rx="2.5" fill="currentColor" fill-opacity="0.10"/><path d="M8.5 20.5h7M12 17v3.5M4 4l16 14"/></symbol>
+    <symbol id="ico-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5" fill="currentColor" fill-opacity="0.12"/><path d="M9.5 3h5M12 9.5V13l2.5 1.5"/></symbol>
+    <symbol id="ico-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M17.8 6.8a8 8 0 1 1-11.6 0"/></symbol>
+    <symbol id="ico-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="1.5" fill="currentColor" fill-opacity="0.16"/><rect x="17" y="13" width="4" height="7" rx="1.5" fill="currentColor" fill-opacity="0.16"/></symbol>
+    <symbol id="ico-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6v12"/><polygon points="18 6 10 12 18 18 18 6" fill="currentColor" fill-opacity="0.22"/></symbol>
+    <symbol id="ico-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 5 19 12 7 19 7 5" fill="currentColor" fill-opacity="0.25"/></symbol>
+    <symbol id="ico-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6v12"/><polygon points="6 6 14 12 6 18 6 6" fill="currentColor" fill-opacity="0.22"/></symbol>
+    <symbol id="ico-vol-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h4l5-4v13l-5-4H4z" fill="currentColor" fill-opacity="0.14"/><path d="M16.5 12h4"/></symbol>
+    <symbol id="ico-vol-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h4l5-4v13l-5-4H4z" fill="currentColor" fill-opacity="0.14"/><path d="M16.5 9.5a4 4 0 0 1 0 5M19 7a7.5 7.5 0 0 1 0 10"/></symbol>
+    <symbol id="ico-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h4l5-4v13l-5-4H4z" fill="currentColor" fill-opacity="0.14"/><path d="M16.5 9.5l4 5M20.5 9.5l-4 5"/></symbol>
+    <symbol id="ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></symbol>
+    <symbol id="ico-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2.5h6L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="13" r="3.2"/></symbol>
+    <symbol id="ico-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="currentColor" fill-opacity="0.12"/><path d="M6 10h2M10 10h2M14 10h2M18 10h0.5M7 14h10"/></symbol>
+    <symbol id="ico-record" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></symbol>
+    <symbol id="ico-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5" fill="currentColor" fill-opacity="0.14"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="ico-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></symbol>
+    <symbol id="ico-walk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="5" r="2" fill="currentColor" fill-opacity="0.2"/><path d="M10 21l2-6 3 2v4M8.5 13.5l2.5-4 4 1 2.5 2.5"/></symbol>
+    <symbol id="ico-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.10"/><path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></symbol>
+    <symbol id="ico-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" fill-opacity="0.14"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+    <symbol id="ico-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7.5 8.5L12 4l4.5 4.5M4.5 19.5h15"/></symbol>
+    <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11.5L12 16l4.5-4.5M4.5 19.5h15"/></symbol>
+    <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2" fill="currentColor" fill-opacity="0.14"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="ico-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" fill="currentColor" fill-opacity="0.12"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="ico-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="currentColor" fill-opacity="0.14"/><path d="M10.5 18.5h3"/></symbol>
+    <symbol id="ico-wol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5.5 13H12l-1 8 7.5-10H12l1-8z" fill="currentColor" fill-opacity="0.18"/></symbol>
+    <symbol id="ico-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1.1 1.3 1.2 2.1h4.6c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3z" fill="currentColor" fill-opacity="0.14"/></symbol>
+    <symbol id="ico-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.1-7.5 9.5-4.4-1.4-7.5-4.9-7.5-9.5V6L12 3z" fill="currentColor" fill-opacity="0.16"/><path d="M9 12l2 2 4-4"/></symbol>
+  </svg>
+
+  <div id="loginView" class="login-wrap hidden">
+    <div class="card">
+      <div class="row" style="margin-bottom:14px;">
+        <img src="/icon-192.png" class="logo-img" alt="Logo">
+        <div>
+          <div style="font-size:19px;font-weight:800;">PC Phone Remote Pro</div>
+          <div class="muted" id="loginSubtitle">Подключение к ПК: __HOSTNAME_HTML__</div>
+        </div>
+      </div>
+      <div class="tip-card" style="margin-bottom:14px;">
+        <svg class="ico ico-lg" style="color:var(--accent);margin-top:2px;"><use href="#ico-tip"/></svg>
+        <div class="muted" id="iosInstallTip">
+          <b>iPhone / iPad:</b> Нажмите в Safari кнопку <b>«Поделиться»</b> → <b>«На экран Домой»</b>, или установите нативный <code>.ipa</code> из GitHub Releases.
+        </div>
+      </div>
+      <label class="muted" id="pinPromptLbl" for="loginPin">Введите единый PIN-код с компьютера:</label>
+      <div style="height:8px;"></div>
+      <input id="loginPin" type="password" inputmode="numeric" placeholder="PIN">
+      <div style="height:12px;"></div>
+      <button class="btn btn-primary" style="width:100%;" id="loginBtn" onclick="doLogin()">Подключиться</button>
+      <div id="loginErr" role="alert" class="muted" style="color:var(--danger);margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div id="appShell" class="shell hidden">
+    <div class="topbar">
+      <div class="pill">
+        <svg class="ico status-ico" id="connIco" aria-hidden="true"><use id="connIcoUse" href="#ico-shield"/></svg>
+        <div style="min-width:0;">
+          <div class="pill-title" id="pcNameLbl">__HOSTNAME_HTML__</div>
+          <div class="pill-sub" id="connSubLbl">Обновите статус</div>
+        </div>
+      </div>
+      <button class="circle-btn" onclick="refreshAll()" aria-label="Обновить статус" title="Обновить статус"><svg class="ico ico-lg"><use href="#ico-refresh"/></svg></button>
+      <button class="circle-btn" onclick="toggleTheme()" aria-label="Сменить тему" title="Сменить тему" id="themeIconBtn"><svg class="ico ico-lg"><use href="#ico-sleep"/></svg></button>
+    </div>
+    <div class="banner-strip" id="bannerStrip" role="status">Всё под рукой</div>
+
+    <div class="tablet-layout">
+      <div class="tablet-pane-left">
+
+    <!-- TAB 0: REMOTE -->
+    <div id="tab0" class="content">
+      <div id="tip0" class="tip-card hidden">
+        <svg class="ico ico-lg" style="color:var(--accent);margin-top:2px;"><use href="#ico-tip"/></svg>
+        <div style="flex:1;" class="muted" id="tip0Txt"></div>
+        <button class="tip-close" onclick="dismissTip('0')" aria-label="Скрыть подсказку">×</button>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <span class="muted" id="sessionBadgeLbl">Статус сессии</span>
+          <span class="muted" id="uptimeLbl" style="font-family:monospace;"></span>
+        </div>
+        <div class="gauges">
+          <div class="gauge">
+            <div class="ring" id="cpuRing" style="--p:0;--c:var(--accent);">--</div>
+            <div class="gauge-lbl">CPU</div>
+          </div>
+          <div class="gauge">
+            <div class="ring" id="ramRing" style="--p:0;--c:var(--ok);">--</div>
+            <div class="gauge-lbl" id="lblRam">RAM</div>
+          </div>
+          <div class="gauge">
+            <div class="ring" id="diskRing" style="--p:0;--c:var(--accent2);">--</div>
+            <div class="gauge-lbl" id="lblDisk">Disk</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="openUnlockModal()" id="unlockCtaBtn"><svg class="ico"><use href="#ico-unlock"/></svg><span>Разблокировать ПК / Войти</span></button>
+        <button class="btn" style="width:100%;margin-top:8px;" onclick="arriveHomeFlow()" id="arriveHomeBtn"><svg class="ico" style="color:var(--accent2);"><use href="#ico-wol"/></svg><span>Пришёл домой (WoL + Вход)</span></button>
+      </div>
+
+      <div class="grid2">
+        <button class="btn" onclick="sendCmd('lock')" id="btnLock"><svg class="ico" style="color:var(--accent);"><use href="#ico-lock"/></svg><span>Заблокировать</span></button>
+        <button class="btn btn-warn" onclick="sendCmd('sleep')" id="btnSleep"><svg class="ico" style="color:var(--warn);"><use href="#ico-sleep"/></svg><span>Сон</span></button>
+        <button class="btn" onclick="openTimerModal()" id="btnTimer"><svg class="ico" style="color:var(--accent2);"><use href="#ico-timer"/></svg><span>Таймер выкл.</span></button>
+        <button class="btn btn-danger" onclick="openPowerModal()" id="btnPower"><svg class="ico" style="color:var(--danger);"><use href="#ico-power"/></svg><span>Питание</span></button>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div class="card-title" style="margin:0;" id="lblMedia">Медиа и звук</div>
+          <button class="btn" style="padding:6px 10px;min-height:36px;font-size:12px;" onclick="openAudioMixerModal()"><svg class="ico" style="color:var(--accent);"><use href="#ico-headphones"/></svg><span>Микшер</span></button>
+        </div>
+        <div class="grid3" style="margin-bottom:8px;">
+          <button class="btn" onclick="sendMedia('previous')" aria-label="Предыдущий трек"><svg class="ico"><use href="#ico-prev"/></svg></button>
+          <button class="btn btn-primary" onclick="sendMedia('play_pause')" aria-label="Воспроизвести или поставить на паузу"><svg class="ico"><use href="#ico-play"/></svg></button>
+          <button class="btn" onclick="sendMedia('next')" aria-label="Следующий трек"><svg class="ico"><use href="#ico-next"/></svg></button>
+        </div>
+        <div class="grid3">
+          <button class="btn" onclick="sendMedia('volume_down')" aria-label="Тише"><svg class="ico"><use href="#ico-vol-down"/></svg><span>-</span></button>
+          <button class="btn" onclick="sendMedia('mute')" aria-label="Включить или выключить звук"><svg class="ico" style="color:var(--danger);"><use href="#ico-mute"/></svg></button>
+          <button class="btn" onclick="sendMedia('volume_up')" aria-label="Громче"><svg class="ico"><use href="#ico-vol-up"/></svg><span>+</span></button>
+        </div>
+        <div class="grid2" style="margin-top:8px;">
+          <button class="btn" id="pcAudioBtn" onclick="togglePcAudioStream()">Звук с ПК</button>
+          <button class="btn" id="phoneMicBtn" onclick="togglePhoneMicStream()">Микрофон на ПК</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div class="card-title" style="margin:0;"><svg class="ico" style="color:var(--warn);"><use href="#ico-sun"/></svg><span>Экран и яркость</span></div>
+          <span class="muted" id="brightPctLbl">--%</span>
+        </div>
+        <div id="brightSliderWrap" style="margin-bottom:10px;">
+          <input type="range" id="brightRange" aria-label="Яркость экрана" min="0" max="100" value="80" oninput="document.getElementById('brightPctLbl').textContent=this.value+'%'" onchange="setBrightness(this.value)">
+        </div>
+        <div class="chip-scroll" style="margin-bottom:8px;">
+          <button class="chip" onclick="setMonitorProfile('primary')">Основной</button>
+          <button class="chip" onclick="setMonitorProfile('duplicate')">Дублир.</button>
+          <button class="chip" onclick="setMonitorProfile('extend')">Расширить</button>
+          <button class="chip" onclick="setMonitorProfile('second_only')">2-й экран</button>
+          <button class="chip" id="nightLightBtn" onclick="toggleNightLight()">Night Light</button>
+        </div>
+        <button class="btn" style="width:100%;" onclick="rpc({action:'display.off'})"><svg class="ico" style="color:var(--warn);"><use href="#ico-screen-off"/></svg><span>Выключить экран (без сна)</span></button>
+      </div>
+    </div>
+
+    <!-- TAB 1: STUDIO PRO -->
+    <div id="tab1" class="content hidden">
+      <div id="tip1" class="tip-card hidden">
+        <svg class="ico ico-lg" style="color:var(--accent);margin-top:2px;"><use href="#ico-tip"/></svg>
+        <div style="flex:1;" class="muted" id="tip1Txt"></div>
+        <button class="tip-close" onclick="dismissTip('1')" aria-label="Скрыть подсказку">×</button>
+      </div>
+
+      <!-- Live Screen & Coordinate Tap -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div class="card-title" style="margin:0;"><svg class="ico" style="color:var(--accent2);"><use href="#ico-monitor"/></svg><span>Экран ПК и клик</span></div>
+          <div class="row" style="gap:6px;">
+            <button class="btn" style="padding:6px 10px;min-height:36px;font-size:12px;" onclick="captureOnce()"><svg class="ico"><use href="#ico-camera"/></svg><span>Снимок</span></button>
+            <button class="btn btn-primary" style="padding:6px 10px;min-height:36px;font-size:12px;" id="liveToggleBtn" onclick="toggleLiveStream()">Live</button>
+          </div>
+        </div>
+        <div class="chip-scroll" id="monitorPills" style="margin-bottom:8px;"></div>
+        <div class="screen-stage" id="screenStage">
+          <span class="muted" id="screenPlaceholder">Нажмите «Снимок» или «Live» для просмотра экрана</span>
+          <button type="button" id="screenTapBtn" class="screen-tap-btn hidden" onclick="onScreenTap(event)" aria-label="Нажать на экран ПК">
+            <img id="screenImg" alt="PC Screen">
+          </button>
+        </div>
+        <div class="grid3" style="margin-top:8px;">
+          <button class="btn active-seg" id="tapBtnLeft" onclick="setTapBtn('left')">ЛКМ тап</button>
+          <button class="btn" id="tapBtnRight" onclick="setTapBtn('right')">ПКМ тап</button>
+          <button class="btn" id="tapBtnDouble" onclick="setTapBtn('double')">Двойной</button>
+        </div>
+      </div>
+
+      <!-- Live Keyboard & Hotkeys -->
+      <div class="card">
+        <div class="card-title"><svg class="ico" style="color:var(--accent2);"><use href="#ico-keyboard"/></svg><span>Клавиатура и хоткеи</span></div>
+        <div class="row" style="margin-bottom:10px;">
+          <input type="text" id="liveTypeInput" aria-label="Текст для активного окна ПК" placeholder="Текст сразу в окно ПК...">
+          <button class="btn btn-primary" style="flex-shrink:0;" onclick="sendLiveText()">Ввод</button>
+        </div>
+        <div class="chip-scroll">
+          <button class="chip" onclick="sendHotkey('alt_tab')">Alt+Tab</button>
+          <button class="chip" onclick="sendHotkey('win_d')">Win+D</button>
+          <button class="chip" onclick="sendHotkey('switch_lang')">Язык</button>
+          <button class="chip" onclick="sendHotkey('ctrl_c')">Ctrl+C</button>
+          <button class="chip" onclick="sendHotkey('ctrl_v')">Ctrl+V</button>
+          <button class="chip" onclick="sendHotkey('alt_f4')">Alt+F4</button>
+          <button class="chip" onclick="sendHotkey('ctrl_shift_esc')">Дисп. задач</button>
+          <button class="chip" onclick="sendHotkey('enter')">Enter</button>
+          <button class="chip" onclick="sendHotkey('esc')">Esc</button>
+        </div>
+      </div>
+
+      <div class="card-title" id="lblScenes">Сценарии в 1 тап</div>
+      <div class="chip-scroll">
+        <button class="chip" onclick="runScene('movie')"><svg class="ico" style="color:var(--danger);"><use href="#ico-record"/></svg><span>Кино</span></button>
+        <button class="chip" onclick="runScene('night')"><svg class="ico" style="color:var(--accent);"><use href="#ico-sleep"/></svg><span>Ночь</span></button>
+        <button class="chip" onclick="runScene('work')"><svg class="ico" style="color:var(--accent2);"><use href="#ico-briefcase"/></svg><span>Работа</span></button>
+        <button class="chip" onclick="runScene('presentation')"><svg class="ico" style="color:var(--warn);"><use href="#ico-chart"/></svg><span>Слайд F5</span></button>
+        <button class="chip" onclick="runScene('away')"><svg class="ico" style="color:var(--ok);"><use href="#ico-walk"/></svg><span>Отошёл</span></button>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div class="card-title" style="margin:0;" id="lblTouchpad">Беспроводной тачпад</div>
+          <button class="btn" style="padding:5px 10px;min-height:36px;font-size:12px;" onclick="openPresenterModal()">Презентер + лазер</button>
+        </div>
+        <div class="touchpad" id="touchpadArea">1 палец: курсор · 2: скролл/зум · 3: столы</div>
+        <div class="grid2" style="margin-top:10px;">
+          <button class="btn" onclick="tpClick('left')">ЛКМ</button>
+          <button class="btn" onclick="tpClick('right')">ПКМ</button>
+          <button class="btn" onclick="tpScroll(120)">Скролл ↑</button>
+          <button class="btn" onclick="tpScroll(-120)">Скролл ↓</button>
+          <button class="btn" id="dragLockBtn" onclick="toggleDragLock()">Drag-Lock</button>
+          <button class="btn" onclick="rpc({action:'touchpad',mode:'gesture',gesture:'three_left'})">Смена стола</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div class="card-title" style="margin:0;">Stream Deck</div>
+          <button class="btn" style="padding:5px 10px;min-height:36px;font-size:12px;" onclick="openCustomButtonModal()">+ Кнопка</button>
+        </div>
+        <div class="grid2">
+          <button class="btn" onclick="runDeck('desktop')"><svg class="ico" style="color:var(--accent2);"><use href="#ico-monitor"/></svg><span>Рабочий стол</span></button>
+          <button class="btn" onclick="runDeck('task_manager')"><svg class="ico" style="color:var(--accent);"><use href="#ico-cpu"/></svg><span>Диспетчер</span></button>
+          <button class="btn" onclick="runDeck('screenshot')"><svg class="ico" style="color:var(--warn);"><use href="#ico-camera"/></svg><span>Скриншот</span></button>
+          <button class="btn" onclick="runDeck('explorer')"><svg class="ico" style="color:var(--ok);"><use href="#ico-folder"/></svg><span>Файлы</span></button>
+          <button class="btn" onclick="runDeck('browser')"><svg class="ico" style="color:var(--accent2);"><use href="#ico-globe"/></svg><span>Браузер</span></button>
+          <button class="btn" onclick="runDeck('mute')"><svg class="ico" style="color:var(--danger);"><use href="#ico-mute"/></svg><span>Мьют</span></button>
+        </div>
+        <div id="customDeckWrap" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div class="card-title" style="margin:0;">Проверенные скрипты ПК</div>
+          <button class="btn" style="padding:6px 10px;min-height:36px;font-size:12px;" onclick="loadVerifiedScripts()" aria-label="Обновить скрипты"><svg class="ico"><use href="#ico-refresh"/></svg></button>
+        </div>
+        <div id="verifiedScriptsWrap"><div class="muted">Скрипты настраиваются локально в /desktop</div></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div class="card-title" style="margin:0;"><svg class="ico" style="color:var(--accent);"><use href="#ico-cpu"/></svg><span>Процессы ПК</span></div>
+          <button class="btn" style="padding:6px 10px;min-height:36px;font-size:12px;" onclick="loadProcesses()" aria-label="Обновить список процессов"><svg class="ico"><use href="#ico-refresh"/></svg></button>
+        </div>
+        <div id="procListWrap"><div class="muted">Нажмите «Обновить» для загрузки процессов</div></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: EXCHANGE -->
+    <div id="tab2" class="content hidden">
+      <div class="card">
+        <div class="card-title" id="lblFiles">Обмен файлами (потоковая передача)</div>
+        <input type="file" id="fileInput" class="hidden" onchange="uploadSelectedFile()">
+        <div class="grid2">
+          <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()" id="btnSendFile"><svg class="ico"><use href="#ico-upload"/></svg><span>На ПК</span></button>
+          <button class="btn" onclick="rpc({action:'files.open_folder'})" id="btnOpenFolder"><svg class="ico" style="color:var(--accent2);"><use href="#ico-folder"/></svg><span>Папка ПК</span></button>
+        </div>
+        <div id="xferWrap" class="xfer-box hidden">
+          <div class="row" style="justify-content:space-between;">
+            <span id="xferTitle" style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+            <button class="btn btn-danger" style="padding:4px 10px;min-height:30px;font-size:12px;" onclick="cancelActiveTransfer()">Отмена</button>
+          </div>
+          <div class="xfer-bar-bg"><div id="xferBarFill" class="xfer-bar-fill"></div></div>
+          <div id="xferDetail" class="muted" style="font-family:ui-monospace,monospace;"></div>
+        </div>
+        <div id="filesList" style="margin-top:10px;"></div>
+        <div id="filesStatus" class="muted" role="status"></div>
+        <button id="refreshFilesBtn" class="btn" onclick="loadFiles()">Обновить список</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="lblNote">Буфер обмена и заметка</div>
+        <textarea id="noteBox" aria-labelledby="lblNote" rows="5" placeholder="Текст или ссылка..."></textarea>
+        <div class="grid2" style="margin-top:10px;">
+          <button class="btn btn-primary" onclick="pushPcClipboard()"><svg class="ico"><use href="#ico-copy"/></svg><span>В буфер ПК</span></button>
+          <button class="btn" onclick="pullPcClipboard()"><svg class="ico"><use href="#ico-download"/></svg><span>Из буфера ПК</span></button>
+          <button class="btn" onclick="saveNote()"><svg class="ico"><use href="#ico-note"/></svg><span>Сохр. заметку</span></button>
+          <button class="btn" onclick="loadNote()"><svg class="ico"><use href="#ico-refresh"/></svg><span>Загрузить</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SETTINGS & GUIDE -->
+    <div id="tab3" class="content hidden">
+      <div class="card">
+        <div class="card-title"><svg class="ico" style="color:var(--accent);"><use href="#ico-phone"/></svg><span>iPhone / iPad (iOS)</span></div>
+        <div class="muted" id="iosGuideDetail">
+          Добавьте эту страницу на «Экран Домой» через кнопку <b>Поделиться ↑ → На экран Домой</b> в Safari. Также в GitHub Releases доступен нативный <code>.ipa</code> для установки через Sideloadly / AltStore / TrollStore.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" id="lblLang">Язык / Language</div>
+        <div class="grid3">
+          <button class="btn" onclick="setLang('ru')">Русский</button>
+          <button class="btn" onclick="setLang('uk')">Українська</button>
+          <button class="btn" onclick="setLang('en')">English</button>
+        </div>
+        <div style="height:10px;"></div>
+        <button class="btn" style="width:100%;" onclick="toggleTheme()"><svg class="ico" style="color:var(--accent);"><use href="#ico-sun"/></svg><span>Сменить тему (Тёмная / Светлая)</span></button>
+        <div style="height:8px;"></div>
+        <button class="btn" style="width:100%;" onclick="resetOnboardingTips()"><svg class="ico" style="color:var(--accent2);"><use href="#ico-tip"/></svg><span>Показать подсказки первого запуска</span></button>
+      </div>
+      <div class="card">
+        <div class="card-title">Wake-on-LAN</div>
+        <button class="btn btn-primary" style="width:100%;" onclick="sendWol()"><svg class="ico"><use href="#ico-wol"/></svg><span>Разбудить ПК (Magic Packet)</span></button>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div class="card-title" style="margin:0;">Журнал аудита ПК</div>
+          <div class="row" style="gap:6px;">
+            <button class="btn" style="padding:5px 9px;min-height:36px;font-size:12px;" onclick="loadPwaAudit()">Обновить</button>
+            <button class="btn btn-danger" style="padding:5px 9px;min-height:36px;font-size:12px;" onclick="clearPwaAudit()">Очистить</button>
+          </div>
+        </div>
+        <div id="pwaAuditWrap"><div class="muted">Нажмите «Обновить» для загрузки событий</div></div>
+      </div>
+    </div>
+      </div>
+      <aside class="tablet-pane-right" id="tabletCompanionPane" aria-label="Панель экрана и лазера">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <div class="card-title" style="margin:0;">Live Screen (Планшет)</div>
+            <button class="btn btn-primary" style="padding:6px 10px;min-height:36px;font-size:12px;" onclick="refreshTabletPreview()">Обновить</button>
+          </div>
+          <div class="screen-stage" style="min-height:190px;">
+            <img id="tabletScreenImg" alt="Tablet PC Screen" style="width:100%;display:block;" class="hidden">
+            <span class="muted" id="tabletScreenHint">Нажмите «Обновить» для предпросмотра экрана</span>
+          </div>
+          <div class="grid2" style="margin-top:10px;">
+            <button class="btn" onclick="openPresenterModal()">Презентер + лазер</button>
+            <button class="btn" onclick="switchTab(1)">Открыть Студию</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <nav class="bottom-nav hidden" id="bottomNav" aria-label="Навигация пульта">
+    <button class="nav-btn active" onclick="switchTab(0)" id="nav0" aria-current="true"><svg class="ico ico-lg"><use href="#ico-remote"/></svg><span id="nav0Lbl">Пульт</span></button>
+    <button class="nav-btn" onclick="switchTab(1)" id="nav1"><svg class="ico ico-lg"><use href="#ico-studio"/></svg><span id="nav1Lbl">Студия</span></button>
+    <button class="nav-btn" onclick="switchTab(2)" id="nav2"><svg class="ico ico-lg"><use href="#ico-folder"/></svg><span id="nav2Lbl">Обмен</span></button>
+    <button class="nav-btn" onclick="switchTab(3)" id="nav3"><svg class="ico ico-lg"><use href="#ico-settings"/></svg><span id="nav3Lbl">Настройки</span></button>
+  </nav>
+
+  <dialog id="modalRoot" class="modal-dialog"></dialog>
+
+  <script>window.__PCPR_BOOT__ = __BOOT_JSON__;</script>
+<script>
+/*__APP_JS__*/
+</script>
+</body>
+</html>

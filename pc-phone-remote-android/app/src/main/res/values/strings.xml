@@ -1,4 +1,321 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PC Remote</string>
+    <string name="app_name" translatable="false">PC Remote</string>
+    <string name="tr_add_profile_title" formatted="false">Add</string>
+    <string name="tr_amber" formatted="false">Amber</string>
+    <string name="tr_audio_apps_title" formatted="false">App Volume Mixer</string>
+    <string name="tr_audio_mixer_btn" formatted="false">Outputs &amp; App Mixer</string>
+    <string name="tr_audio_outputs_title" formatted="false">Audio Output Devices</string>
+    <string name="tr_badge_active" formatted="false">Session active</string>
+    <string name="tr_badge_locked" formatted="false">Windows locked</string>
+    <string name="tr_battery" formatted="false">Battery</string>
+    <string name="tr_biometric_confirm_sub" formatted="false">Confirm sign-in to</string>
+    <string name="tr_biometric_unavailable" formatted="false">Biometric verification is unavailable. Use Windows password mode or set up biometrics on this phone.</string>
+    <string name="tr_bound_to_account" formatted="false">Paired with account</string>
+    <string name="tr_btn_left_click" formatted="false">Left Click</string>
+    <string name="tr_btn_next_slide" formatted="false">Next →</string>
+    <string name="tr_btn_prev_slide" formatted="false">← Prev</string>
+    <string name="tr_btn_right_click" formatted="false">Right Click</string>
+    <string name="tr_btn_scroll_down" formatted="false">Scroll ↓</string>
+    <string name="tr_btn_scroll_up" formatted="false">Scroll ↑</string>
+    <string name="tr_btn_slide_show" formatted="false">F5 Slide</string>
+    <string name="tr_camera_permission_needed" formatted="false">Camera permission is required to scan QR codes.</string>
+    <string name="tr_cancel" formatted="false">Cancel</string>
+    <string name="tr_cancel_timer" formatted="false">Cancel timer</string>
+    <string name="tr_clear_history" formatted="false">Clear history</string>
+    <string name="tr_confirm_message" formatted="false">Send this command to the PC?</string>
+    <string name="tr_connection_ok" formatted="false">PC connected</string>
+    <string name="tr_controls_title" formatted="false">Quick actions</string>
+    <string name="tr_copied" formatted="false">Text copied</string>
+    <string name="tr_copy_text" formatted="false">Copy text</string>
+    <string name="tr_custom_buttons_title" formatted="false">My Studio Pro Buttons</string>
+    <string name="tr_deck_browser" formatted="false">Browser</string>
+    <string name="tr_deck_desktop" formatted="false">Show Desktop</string>
+    <string name="tr_deck_explorer" formatted="false">Explorer</string>
+    <string name="tr_deck_lock" formatted="false">Lock PC</string>
+    <string name="tr_deck_mute" formatted="false">Mute Audio</string>
+    <string name="tr_deck_play_pause" formatted="false">Play / Pause</string>
+    <string name="tr_deck_screenshot" formatted="false">Screenshot</string>
+    <string name="tr_deck_task_mgr" formatted="false">Task Manager</string>
+    <string name="tr_deck_title" formatted="false">Stream Deck Macros</string>
+    <string name="tr_default_profile_name" formatted="false">My PC</string>
+    <string name="tr_delete_profile_title" formatted="false">Delete</string>
+    <string name="tr_device_revoked" formatted="false">Device access was revoked on PC. Scan QR or enter PIN again.</string>
+    <string name="tr_disk_c" formatted="false">Disk C:</string>
+    <string name="tr_display_card_title" formatted="false">Display &amp; Brightness</string>
+    <string name="tr_done" formatted="false">Done</string>
+    <string name="tr_download" formatted="false">Save to phone</string>
+    <string name="tr_edit" formatted="false">Edit device</string>
+    <string name="tr_empty_files" formatted="false">No shared files yet</string>
+    <string name="tr_enroll_instructions" formatted="false">1. Run configure.bat on your PC (Windows Sign-In tab).\n2. Enter your Microsoft / Windows account password and set a short phone PIN.\n3. Copy the generated pcphone://enroll?... code and paste it below:</string>
+    <string name="tr_enroll_subnet_warning" formatted="false">Check address: make sure this PC network interface is reachable from your phone.</string>
+    <string name="tr_err_corrupted_key" formatted="false">Local pairing key is corrupted</string>
+    <string name="tr_err_enroll_first" formatted="false">Pair your phone with the PC first using a pcphone://enroll code from configure.bat</string>
+    <string name="tr_err_enter_phone_pin" formatted="false">Enter your phone sign-in PIN</string>
+    <string name="tr_err_enter_win_password" formatted="false">Enter your Microsoft / Windows account password</string>
+    <string name="tr_err_invalid_challenge" formatted="false">Invalid challenge from Windows Unlock Service</string>
+    <string name="tr_err_invalid_mac" formatted="false">Enter a valid network adapter MAC address</string>
+    <string name="tr_err_mitm_key_mismatch" formatted="false">PC security key does not match paired key (MITM protection). Please re-pair device.</string>
+    <string name="tr_err_provider_not_installed" formatted="false">Windows Lock Screen module is not installed yet! Run install-unlock.bat as Administrator on your PC.</string>
+    <string name="tr_err_provider_timeout" formatted="false">Windows lock screen provider did not respond. Make sure the PC lock screen is awake and the Credential Provider is installed.</string>
+    <string name="tr_err_sid_mismatch" formatted="false">Windows user SID on PC does not match the paired account.</string>
+    <string name="tr_err_unlock_failed" formatted="false">Failed to sign in to Windows</string>
+    <string name="tr_err_wrong_phone_pin" formatted="false">Wrong phone PIN! Please check the PIN you entered.</string>
+    <string name="tr_error_prefix" formatted="false">Error: </string>
+    <string name="tr_exchange" formatted="false">Transfer</string>
+    <string name="tr_eyebrow" formatted="false">PC PHONE REMOTE PRO</string>
+    <string name="tr_file_limit" formatted="false">Streaming up to 2 GB per file</string>
+    <string name="tr_file_unavailable" formatted="false">Could not open the file.</string>
+    <string name="tr_files_hint" formatted="false">Refresh to see files in the PC\'s shared folder.</string>
+    <string name="tr_files_load_failed" formatted="false">Couldn\'t load files. Tap Refresh to try again.</string>
+    <string name="tr_files_save_location_body" formatted="false">Downloads\\PCPhoneRemote folder and project shared folder</string>
+    <string name="tr_files_save_location_title" formatted="false">Where files are saved on your PC:</string>
+    <string name="tr_hide" formatted="false">Hide</string>
+    <string name="tr_hold_badge" formatted="false">HOLD</string>
+    <string name="tr_hold_hint" formatted="false">Hold button for 1.2s to confirm power action</string>
+    <string name="tr_host_hint" formatted="false">Local address or Relay URL</string>
+    <string name="tr_host_label" formatted="false">PC Address / Relay URL</string>
+    <string name="tr_https_pinned_badge" formatted="false">HTTPS (Pinned)</string>
+    <string name="tr_https_required_public_host" formatted="false">HTTPS is required for non-LAN internet addresses.</string>
+    <string name="tr_https_tls_badge" formatted="false">HTTPS</string>
+    <string name="tr_idle" formatted="false">Everything within reach</string>
+    <string name="tr_import_placeholder" formatted="false">Paste setup or pairing code</string>
+    <string name="tr_import_profile_action" formatted="false">Import</string>
+    <string name="tr_import_profile_error" formatted="false">Could not read that setup code.</string>
+    <string name="tr_import_profile_message" formatted="false">Paste pcphone://enroll?... or pcphone://add?... from configure.bat on your PC</string>
+    <string name="tr_import_profile_saved" formatted="false">Device imported.</string>
+    <string name="tr_import_profile_title" formatted="false">Import code</string>
+    <string name="tr_in_progress" formatted="false">An operation is in progress</string>
+    <string name="tr_invalid_address" formatted="false">Check the address and port (1–65535).</string>
+    <string name="tr_kill_proc_action" formatted="false">Terminate</string>
+    <string name="tr_kill_proc_confirm_title" formatted="false">Terminate Process?</string>
+    <string name="tr_lan_http_badge" formatted="false">HTTP (LAN)</string>
+    <string name="tr_language_subtitle" formatted="false">Choose the app language.</string>
+    <string name="tr_language_title" formatted="false">Language</string>
+    <string name="tr_linux_sign_in_cta" formatted="false">Unlock Linux Session</string>
+    <string name="tr_live_keyboard_hint" formatted="false">Type text into PC window...</string>
+    <string name="tr_live_keyboard_title" formatted="false">Live Keyboard &amp; Hotkeys</string>
+    <string name="tr_loading_files" formatted="false">Loading files...</string>
+    <string name="tr_lock_sub" formatted="false">Lock desktop</string>
+    <string name="tr_lock_title" formatted="false">Lock</string>
+    <string name="tr_login_failed" formatted="false">Wrong PC PIN (check PIN in Computers tab) or server rejected request</string>
+    <string name="tr_media" formatted="false">Media &amp; sound</string>
+    <string name="tr_memory" formatted="false">Memory</string>
+    <string name="tr_mint" formatted="false">Mint</string>
+    <string name="tr_minutes" formatted="false">min</string>
+    <string name="tr_missing_host" formatted="false">Add this PC address in Settings first.</string>
+    <string name="tr_motion_title" formatted="false">Animations</string>
+    <string name="tr_mute" formatted="false">Toggle mute</string>
+    <string name="tr_mute_title" formatted="false">Mute</string>
+    <string name="tr_next" formatted="false">Next track</string>
+    <string name="tr_no_history" formatted="false">Your recent actions will appear here</string>
+    <string name="tr_not_checked" formatted="false">Refresh to connect</string>
+    <string name="tr_not_configured" formatted="false">Not configured</string>
+    <string name="tr_ocean" formatted="false">Ocean</string>
+    <string name="tr_onboarding_steps" formatted="false">1. Start the server on your PC (start-hidden.vbs).\n2. Open configure.bat to set up Windows Sign-In or copy the pairing code.\n3. Add or import the PC here.</string>
+    <string name="tr_onboarding_subtitle" formatted="false">Create a device profile or paste a setup / enrollment code from your PC.</string>
+    <string name="tr_onboarding_title" formatted="false">Add your first PC</string>
+    <string name="tr_online" formatted="false">Connected</string>
+    <string name="tr_open_pc_folder_btn" formatted="false">Open shared folder on PC screen</string>
+    <string name="tr_open_pc_folder_history" formatted="false">Open folder on PC</string>
+    <string name="tr_open_store" formatted="false">Open store</string>
+    <string name="tr_optional" formatted="false">Optional</string>
+    <string name="tr_pair_action_btn" formatted="false">Pair</string>
+    <string name="tr_palette_title" formatted="false">Colors</string>
+    <string name="tr_pc_clipboard_pull" formatted="false">Pull PC Clipboard</string>
+    <string name="tr_pc_clipboard_send" formatted="false">Send to PC Clipboard</string>
+    <string name="tr_pc_clipboard_synced" formatted="false">PC Clipboard updated</string>
+    <string name="tr_pc_key_fingerprint" formatted="false">PC Key Fingerprint</string>
+    <string name="tr_phone_pin_label" formatted="false">Phone sign-in PIN</string>
+    <string name="tr_phone_pin_placeholder" formatted="false">Enter the PIN set in configure.bat</string>
+    <string name="tr_pin_hint" formatted="false">Server PIN</string>
+    <string name="tr_pin_paired_placeholder" formatted="false">Paired via token (enter PIN only to re-pair)</string>
+    <string name="tr_pin_placeholder" formatted="false">Enter server PIN</string>
+    <string name="tr_pin_required" formatted="false">Enter the server PIN.</string>
+    <string name="tr_play_pause" formatted="false">Play / pause</string>
+    <string name="tr_port_hint" formatted="false">Connection port</string>
+    <string name="tr_port_label" formatted="false">Port</string>
+    <string name="tr_power_sub" formatted="false">Restart &amp; off</string>
+    <string name="tr_power_title" formatted="false">Power</string>
+    <string name="tr_previous" formatted="false">Previous track</string>
+    <string name="tr_processes_empty_hint" formatted="false">Tap Refresh to load top resource-consuming PC processes.</string>
+    <string name="tr_processes_title" formatted="false">Top Windows Processes</string>
+    <string name="tr_profile_name_hint" formatted="false">Example: Home PC</string>
+    <string name="tr_profile_name_label" formatted="false">Device name</string>
+    <string name="tr_profiles_title" formatted="false">Computers</string>
+    <string name="tr_qr_connected_success" formatted="false">PC added via QR code!</string>
+    <string name="tr_rate_limited" formatted="false">Too many attempts. Wait one minute.</string>
+    <string name="tr_rdp_address" formatted="false">Windows PC address</string>
+    <string name="tr_rdp_explanation" formatted="false">Open an RDP client for normal Windows sign-in. Requires a supported Windows edition (Pro / Enterprise), Remote Desktop enabled, and a reachable PC or RD Gateway. Enter your password in the RDP client. The PC\'s physical screen remains locked; this app\'s relay does not tunnel RDP.</string>
+    <string name="tr_rdp_install" formatted="false">Install Windows App or a compatible RDP client on your phone.</string>
+    <string name="tr_rdp_missing" formatted="false">On the PC, set rdp.host in config.json, and optionally port, username and gateway. Restart the server. Use an address reachable from your phone.</string>
+    <string name="tr_rdp_settings_btn" formatted="false">RDP Client Settings</string>
+    <string name="tr_rdp_simple" formatted="false">Enter the PC address. Enable Remote Desktop on Windows first. Your password is entered in the RDP client.</string>
+    <string name="tr_rdp_user" formatted="false">Windows username</string>
+    <string name="tr_ready" formatted="false">Ready. Check IP, port and PIN, then refresh status.</string>
+    <string name="tr_receive_text" formatted="false">Receive text from PC</string>
+    <string name="tr_recent" formatted="false">Recent activity</string>
+    <string name="tr_refresh" formatted="false">Refresh</string>
+    <string name="tr_remote_login" formatted="false">Windows sign-in</string>
+    <string name="tr_replace_draft" formatted="false">Replace the current draft with the note from your PC?</string>
+    <string name="tr_replay_tour_btn" formatted="false">Show Onboarding &amp; Hints</string>
+    <string name="tr_restart_sub" formatted="false">Hold to restart</string>
+    <string name="tr_restart_title" formatted="false">Restart</string>
+    <string name="tr_rose" formatted="false">Rose</string>
+    <string name="tr_save_profile_title" formatted="false">Save device</string>
+    <string name="tr_scan_found_prefix" formatted="false">Found PCs on LAN: </string>
+    <string name="tr_scan_network_btn" formatted="false">Auto-Find PC on Wi-Fi</string>
+    <string name="tr_scan_none_found" formatted="false">No PC responded. Ensure both devices are on the same Wi-Fi and port 8765/8766 is open.</string>
+    <string name="tr_scan_pick_title" formatted="false">Select PC on Wi-Fi</string>
+    <string name="tr_scan_qr_camera_btn" formatted="false">Scan QR Code on PC</string>
+    <string name="tr_scan_qr_camera_prompt" formatted="false">Point camera at the QR code in PC Phone Remote</string>
+    <string name="tr_scanning_network" formatted="false">Scanning local Wi-Fi network...</string>
+    <string name="tr_scene_away" formatted="false">Step Away</string>
+    <string name="tr_scene_movie" formatted="false">Movie Mode</string>
+    <string name="tr_scene_night" formatted="false">Night Mode</string>
+    <string name="tr_scene_presentation" formatted="false">Presentation</string>
+    <string name="tr_scene_work" formatted="false">Work Mode</string>
+    <string name="tr_scenes_title" formatted="false">One-Tap Scenes</string>
+    <string name="tr_schedule" formatted="false">Schedule</string>
+    <string name="tr_screen_auto_refresh" formatted="false">Auto Refresh</string>
+    <string name="tr_screen_capture_btn" formatted="false">Capture</string>
+    <string name="tr_screen_off_btn" formatted="false">Turn Off Screen (No Sleep)</string>
+    <string name="tr_screen_tap_double" formatted="false">Double</string>
+    <string name="tr_screen_tap_left" formatted="false">Left</string>
+    <string name="tr_screen_tap_right" formatted="false">Right</string>
+    <string name="tr_screen_view_btn" formatted="false">Live Screen &amp; Tap</string>
+    <string name="tr_selected_device_title" formatted="false">Active PC</string>
+    <string name="tr_send" formatted="false">Send</string>
+    <string name="tr_send_file" formatted="false">Send file to PC</string>
+    <string name="tr_sending" formatted="false">Sending request...</string>
+    <string name="tr_session_locked" formatted="false">Connected · Windows locked</string>
+    <string name="tr_shared_files" formatted="false">Shared files</string>
+    <string name="tr_shared_text" formatted="false">Shared text</string>
+    <string name="tr_show" formatted="false">Show</string>
+    <string name="tr_shutdown_sub" formatted="false">Hold to power off</string>
+    <string name="tr_shutdown_title" formatted="false">Shutdown</string>
+    <string name="tr_sleep_sub" formatted="false">Suspend PC</string>
+    <string name="tr_sleep_title" formatted="false">Sleep</string>
+    <string name="tr_strict_https_blocked" formatted="false">Cleartext HTTP is blocked while Strict HTTPS Only is enabled.</string>
+    <string name="tr_strict_https_title" formatted="false">Strict HTTPS Only (block HTTP)</string>
+    <string name="tr_subtitle" formatted="false">Sign in to Windows, control media, touchpad, macros, files and power.</string>
+    <string name="tr_tab_devices" formatted="false">Devices</string>
+    <string name="tr_tab_remote" formatted="false">Remote</string>
+    <string name="tr_tab_settings" formatted="false">Settings</string>
+    <string name="tr_tab_studio" formatted="false">Studio Pro</string>
+    <string name="tr_test_title" formatted="false">Test connection</string>
+    <string name="tr_text_hint" formatted="false">Text, link or note…</string>
+    <string name="tr_theme_dark" formatted="false">Dark</string>
+    <string name="tr_theme_light" formatted="false">Light</string>
+    <string name="tr_theme_title" formatted="false">Theme</string>
+    <string name="tr_timer" formatted="false">Power timer</string>
+    <string name="tr_timer_warning" formatted="false">Windows forcibly closes apps when the timer expires. Save your work before scheduling. You can cancel the timer.</string>
+    <string name="tr_tip_remote" formatted="false">Tip: Tap Unlock to sign in from the lock screen, Wake PC to power on over LAN, or control system media.</string>
+    <string name="tr_tip_settings" formatted="false">Tip: Tap \'Auto-Find PC on Wi-Fi\' or \'Scan QR / Paste Code\' to link a Windows or Linux PC in seconds.</string>
+    <string name="tr_tip_studio" formatted="false">Tip: Drag inside the Touchpad area to move the cursor, tap for left-click, or press hotkeys below.</string>
+    <string name="tr_tip_transfer" formatted="false">Tip: Pick any file to upload straight to PC Shared Folder, or sync text/links via Live Clipboard.</string>
+    <string name="tr_tofu_body" formatted="false">Compare this SHA-256 fingerprint with Desktop Control Center before trusting:</string>
+    <string name="tr_tofu_pin_mismatch_body" formatted="false">The server presented a different TLS certificate than previously pinned. Only accept if you regenerated the certificate on your PC:</string>
+    <string name="tr_tofu_pin_mismatch_title" formatted="false">PC TLS Certificate Changed!</string>
+    <string name="tr_tofu_title" formatted="false">Trust Local HTTPS Certificate?</string>
+    <string name="tr_tofu_trust_btn" formatted="false">Trust &amp; Pin</string>
+    <string name="tr_touchpad_gestures" formatted="false">Tap = Left Click · Hold = Right Click · 2x Tap = Double Click</string>
+    <string name="tr_touchpad_hint" formatted="false">Slide to move cursor · Tap to click</string>
+    <string name="tr_touchpad_title" formatted="false">Touchpad &amp; Presentation</string>
+    <string name="tr_tour_done" formatted="false">Get Started</string>
+    <string name="tr_tour_next" formatted="false">Next</string>
+    <string name="tr_tour_prev" formatted="false">Back</string>
+    <string name="tr_tour_step1_body" formatted="false">Run the installer on Windows or Linux, then tap \'Auto-Find PC on Wi-Fi\' or scan the QR code — no manual IP typing needed.</string>
+    <string name="tr_tour_step1_title" formatted="false">1. One-Tap PC Connection</string>
+    <string name="tr_tour_step2_body" formatted="false">The same 4–8 digit PIN connects your phone and unlocks the Windows or Linux sign-in screen.</string>
+    <string name="tr_tour_step2_title" formatted="false">2. Unified Security PIN</string>
+    <string name="tr_tour_step3_body" formatted="false">Use the Remote tab for power, sleep, lock &amp; timers, and Studio Pro for touchpad mouse, hotkeys, and sound control.</string>
+    <string name="tr_tour_step3_title" formatted="false">3. Trackpad, Media &amp; Wake-on-LAN</string>
+    <string name="tr_tour_step4_body" formatted="false">Send files between phone and PC, sync clipboard notes, and enroll phone biometrics for instant lock-screen sign-in.</string>
+    <string name="tr_tour_step4_title" formatted="false">4. Linux, Files &amp; Phone Unlock</string>
+    <string name="tr_tour_title" formatted="false">Quick Start Guide</string>
+    <string name="tr_transfer_cancelled" formatted="false">File transfer cancelled</string>
+    <string name="tr_unit_byte" formatted="false">B</string>
+    <string name="tr_unit_day" formatted="false">d</string>
+    <string name="tr_unit_gb" formatted="false">GB</string>
+    <string name="tr_unit_hour" formatted="false">h</string>
+    <string name="tr_unit_kb" formatted="false">KB</string>
+    <string name="tr_unit_mb" formatted="false">MB</string>
+    <string name="tr_unit_min_short" formatted="false">m</string>
+    <string name="tr_unlock_action_btn" formatted="false">Unlock Windows Now</string>
+    <string name="tr_unlock_already_unlocked" formatted="false">Key verified! Windows session is already unlocked (lock your PC with the Lock button or Win+L to sign in from the lock screen).</string>
+    <string name="tr_unlock_banner_body" formatted="false">You can unlock Windows from your phone! First, open configure.bat on your PC, verify your Windows password/PIN once, and paste the generated pcphone://enroll code here.</string>
+    <string name="tr_unlock_banner_title" formatted="false">Windows Sign-In Setup Required on PC</string>
+    <string name="tr_unlock_bind_btn" formatted="false">Pair Windows Sign-In</string>
+    <string name="tr_unlock_enrolled_badge" formatted="false">Paired with Windows</string>
+    <string name="tr_unlock_hero_cta" formatted="false">Sign in to Windows</string>
+    <string name="tr_unlock_hero_ready" formatted="false">Unlock Windows with Phone</string>
+    <string name="tr_unlock_key_removed" formatted="false">Phone sign-in key removed</string>
+    <string name="tr_unlock_mode_password" formatted="false">Enter Windows Password / PIN</string>
+    <string name="tr_unlock_mode_vault" formatted="false">Encrypted Key + Biometrics</string>
+    <string name="tr_unlock_not_enrolled_badge" formatted="false">Setup on PC required</string>
+    <string name="tr_unlock_password_hint" formatted="false">Enter your Windows account password</string>
+    <string name="tr_unlock_password_label" formatted="false">Windows Password or PIN</string>
+    <string name="tr_unlock_rdp_fallback" formatted="false">Open RDP Client instead</string>
+    <string name="tr_unlock_settings_hint" formatted="false">To sign in to Windows from your phone, first verify your Windows password/PIN in configure.bat on your PC and paste the one-time pairing code.</string>
+    <string name="tr_unlock_sheet_title" formatted="false">Windows Sign-In</string>
+    <string name="tr_unlock_sheet_warning" formatted="false">Note: Windows requires one-time password setup on the PC (configure.bat) before phone sign-in works. Credentials are encrypted end-to-end (ECDH P-256 + AES-256-GCM).</string>
+    <string name="tr_unlock_step1" formatted="false">1. Requesting single-use challenge from PC</string>
+    <string name="tr_unlock_step2" formatted="false">2. E2E encrypting &amp; signing with Android Keystore</string>
+    <string name="tr_unlock_step3" formatted="false">3. Waiting for Windows LogonUI unlock</string>
+    <string name="tr_unlock_sub_key" formatted="false">E2E Split-Key / Password</string>
+    <string name="tr_unlock_sub_pc_ready" formatted="false">PC ready · Tap to sign in</string>
+    <string name="tr_unlock_sub_pin" formatted="false">Sign in with phone PIN</string>
+    <string name="tr_unlock_sub_prebind" formatted="false">Requires one-time pairing via Windows configure.bat</string>
+    <string name="tr_unlock_success" formatted="false">Windows unlocked!</string>
+    <string name="tr_unlock_tab_bio" formatted="false">Key + Biometrics</string>
+    <string name="tr_unlock_tab_password" formatted="false">Windows Password</string>
+    <string name="tr_unlock_tab_pin" formatted="false">Phone PIN</string>
+    <string name="tr_unlock_verified_need_provider" formatted="false">Phone key verified! To sign in on the lock screen (Win+L), run install-unlock.bat as Administrator on your PC.</string>
+    <string name="tr_unpair_btn" formatted="false">Unpair</string>
+    <string name="tr_update_server" formatted="false">Update the PC server and relay to version 2.0.</string>
+    <string name="tr_uptime" formatted="false">Uptime</string>
+    <string name="tr_use_pc_settings" formatted="false">Use PC settings</string>
+    <string name="tr_violet" formatted="false">Violet</string>
+    <string name="tr_volume_down" formatted="false">Volume down</string>
+    <string name="tr_volume_up" formatted="false">Volume up</string>
+    <string name="tr_win_account_password_label" formatted="false">Microsoft / Windows Account Password</string>
+    <string name="tr_win_account_password_placeholder" formatted="false">E2E encrypted password submission</string>
+    <string name="tr_wol_awake_success" formatted="false">PC is awake and online!</string>
+    <string name="tr_wol_diag_no_mac" formatted="false">MAC address is missing or invalid. Connect to the PC once over Wi-Fi so its MAC is saved automatically, or copy the MAC from Desktop Control Center.</string>
+    <string name="tr_wol_diag_timeout" formatted="false">Check: 1) Phone and PC are on the same Wi-Fi subnet (no Guest VLAN isolation); 2) Wake-on-LAN / PCI-E Wake is enabled in BIOS and Windows adapter properties; 3) Some laptops only wake from Sleep or require AC power.</string>
+    <string name="tr_wol_hint" formatted="false">PC and phone must be on the same local Wi-Fi. Ensure \'Power On By PCI-E\' is enabled in motherboard BIOS.</string>
+    <string name="tr_wol_mac_label" formatted="false">PC Network Adapter MAC Address</string>
+    <string name="tr_wol_polling_progress" formatted="false">Magic Packet sent — waiting for PC to wake up...</string>
+    <string name="tr_wol_retry_btn" formatted="false">Send Again</string>
+    <string name="tr_wol_sent_prefix" formatted="false">Magic Packet sent</string>
+    <string name="tr_wol_timeout_title" formatted="false">PC did not respond within 24s</string>
+    <string name="tr_wol_title" formatted="false">Wake-on-LAN</string>
+    <string name="tr_wol_wake_btn" formatted="false">Wake Up PC (Magic Packet)</string>
+    <string name="tr_arrive_home_btn" formatted="false">Arrived Home (Wake + Unlock)</string>
+    <string name="tr_pc_audio_btn" formatted="false">PC Audio</string>
+    <string name="tr_phone_mic_btn" formatted="false">Phone Mic</string>
+    <string name="tr_mon_primary" formatted="false">Primary</string>
+    <string name="tr_mon_duplicate" formatted="false">Duplicate</string>
+    <string name="tr_mon_extend" formatted="false">Extend</string>
+    <string name="tr_mon_second" formatted="false">2nd Screen</string>
+    <string name="tr_night_light" formatted="false">Night Light</string>
+    <string name="tr_drag_lock" formatted="false">Drag-Lock</string>
+    <string name="tr_presenter_btn" formatted="false">Presenter</string>
+    <string name="tr_presenter_notes" formatted="false">Speaker notes...</string>
+    <string name="tr_laser_hint" formatted="false">Hold &amp; drag for virtual laser pointer</string>
+    <string name="tr_blackout_btn" formatted="false">Blackout</string>
+    <string name="tr_add_button" formatted="false">Add Button</string>
+    <string name="tr_scripts_title" formatted="false">Verified PC Scripts</string>
+    <string name="tr_scripts_empty" formatted="false">Add allowed scripts in PC /desktop panel.</string>
+    <string name="tr_script_confirm_title" formatted="false">Run Verified Script?</string>
+    <string name="tr_audit_title" formatted="false">Security Audit Feed</string>
+    <string name="tr_audit_empty" formatted="false">No audit events recorded yet.</string>
+    <string name="tr_auto_lock_title" formatted="false">Auto-lock on leave / disconnect</string>
+    <string name="tr_home_wifi_label" formatted="false">Home Wi-Fi SSID (optional)</string>
+    <string name="tr_switch_desktop" formatted="false">Desktop</string>
+    <string name="tr_delete" formatted="false">Delete</string>
+    <string name="tr_run" formatted="false">Run</string>
+    <string name="tr_clear" formatted="false">Clear</string>
+    <string name="tr_mic_perm_needed" formatted="false">Microphone permission is required for Phone Mic streaming.</string>
 </resources>

@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tr_add_profile_title" formatted="false">Додати</string>
+    <string name="tr_amber" formatted="false">Бурштин</string>
+    <string name="tr_audio_apps_title" formatted="false">Гучність програм</string>
+    <string name="tr_audio_mixer_btn" formatted="false">Аудіовиходи та мікшер</string>
+    <string name="tr_audio_outputs_title" formatted="false">Пристрої виводу звуку</string>
+    <string name="tr_badge_active" formatted="false">Сесія активна</string>
+    <string name="tr_badge_locked" formatted="false">Windows заблоковано</string>
+    <string name="tr_battery" formatted="false">Батарея</string>
+    <string name="tr_biometric_confirm_sub" formatted="false">Підтвердьте вхід у</string>
+    <string name="tr_biometric_unavailable" formatted="false">Біометрія недоступна. Обери вхід за паролем Windows або налаштуй біометрію на телефоні.</string>
+    <string name="tr_bound_to_account" formatted="false">Прив\'язано до облікового запису</string>
+    <string name="tr_btn_left_click" formatted="false">ЛКМ</string>
+    <string name="tr_btn_next_slide" formatted="false">Далі →</string>
+    <string name="tr_btn_prev_slide" formatted="false">← Назад</string>
+    <string name="tr_btn_right_click" formatted="false">ПКМ</string>
+    <string name="tr_btn_scroll_down" formatted="false">Скрол ↓</string>
+    <string name="tr_btn_scroll_up" formatted="false">Скрол ↑</string>
+    <string name="tr_btn_slide_show" formatted="false">F5 Слайд</string>
+    <string name="tr_camera_permission_needed" formatted="false">Для сканування QR-коду потрібен доступ до камери.</string>
+    <string name="tr_cancel" formatted="false">Скасувати</string>
+    <string name="tr_cancel_timer" formatted="false">Скасувати таймер</string>
+    <string name="tr_clear_history" formatted="false">Очистити історію</string>
+    <string name="tr_confirm_message" formatted="false">Надіслати команду на комп\'ютер?</string>
+    <string name="tr_connection_ok" formatted="false">Комп\'ютер на зв\'язку</string>
+    <string name="tr_controls_title" formatted="false">Швидкі дії</string>
+    <string name="tr_copied" formatted="false">Текст скопійовано</string>
+    <string name="tr_copy_text" formatted="false">Копіювати</string>
+    <string name="tr_custom_buttons_title" formatted="false">Мої кнопки Studio Pro</string>
+    <string name="tr_deck_browser" formatted="false">Браузер</string>
+    <string name="tr_deck_desktop" formatted="false">Робочий стіл</string>
+    <string name="tr_deck_explorer" formatted="false">Провідник</string>
+    <string name="tr_deck_lock" formatted="false">Заблокувати</string>
+    <string name="tr_deck_mute" formatted="false">М\'ют звуку</string>
+    <string name="tr_deck_play_pause" formatted="false">Плеєр Старт/Стоп</string>
+    <string name="tr_deck_screenshot" formatted="false">Скріншот</string>
+    <string name="tr_deck_task_mgr" formatted="false">Диспетчер</string>
+    <string name="tr_deck_title" formatted="false">Stream Deck · Макроси</string>
+    <string name="tr_default_profile_name" formatted="false">Мій ПК</string>
+    <string name="tr_delete_profile_title" formatted="false">Видалити</string>
+    <string name="tr_device_revoked" formatted="false">Доступ телефона відкликано на ПК. Відскануйте QR або введіть PIN заново.</string>
+    <string name="tr_disk_c" formatted="false">Диск C:</string>
+    <string name="tr_display_card_title" formatted="false">Екран і яскравість</string>
+    <string name="tr_done" formatted="false">Готово</string>
+    <string name="tr_download" formatted="false">Зберегти на телефон</string>
+    <string name="tr_edit" formatted="false">Редагувати</string>
+    <string name="tr_empty_files" formatted="false">У папці поки порожньо</string>
+    <string name="tr_enroll_instructions" formatted="false">1. На комп\'ютері запустіть configure.bat (вкладка «Вхід у Windows з телефона»).\n2. Введіть пароль від вашого облікового запису Microsoft / Windows і задайте короткий PIN-код для телефона.\n3. Скопіюйте згенерований код pcphone://enroll?... і вставте його нижче:</string>
+    <string name="tr_enroll_subnet_warning" formatted="false">Перевірте адресу: використовуйте доступний для телефона мережевий інтерфейс ПК.</string>
+    <string name="tr_err_corrupted_key" formatted="false">Пошкоджено локальний ключ прив\'язки</string>
+    <string name="tr_err_enroll_first" formatted="false">Спочатку прив\'яжіть телефон до ПК кодом pcphone://enroll із configure.bat</string>
+    <string name="tr_err_enter_phone_pin" formatted="false">Введіть ваш PIN-код для входу з телефона</string>
+    <string name="tr_err_enter_win_password" formatted="false">Введіть пароль від облікового запису Microsoft / Windows</string>
+    <string name="tr_err_invalid_challenge" formatted="false">Некоректний challenge від служби Windows Unlock</string>
+    <string name="tr_err_invalid_mac" formatted="false">Вкажіть коректну MAC-адресу мережевої карти</string>
+    <string name="tr_err_mitm_key_mismatch" formatted="false">Ключ безпеки ПК не збігається з прив\'язаним (захист від MITM). Переприв\'яжіть пристрій.</string>
+    <string name="tr_err_provider_not_installed" formatted="false">Модуль екрана блокування Windows ще не встановлено! Запустіть install-unlock.bat від Адміністратора на ПК.</string>
+    <string name="tr_err_provider_timeout" formatted="false">Модуль екрана блокування Windows не відповів. Переконайтеся, що екран блокування ПК активний і модуль встановлено.</string>
+    <string name="tr_err_sid_mismatch" formatted="false">SID користувача Windows на ПК не збігається з прив\'язаним обліковим записом.</string>
+    <string name="tr_err_unlock_failed" formatted="false">Не вдалося виконати вхід у Windows</string>
+    <string name="tr_err_wrong_phone_pin" formatted="false">Невірний PIN-код телефона! Перевірте введений пінкод.</string>
+    <string name="tr_error_prefix" formatted="false">Помилка: </string>
+    <string name="tr_exchange" formatted="false">Обмін</string>
+    <string name="tr_eyebrow" formatted="false">PC PHONE REMOTE PRO</string>
+    <string name="tr_file_limit" formatted="false">Потоково до 2 ГБ на файл</string>
+    <string name="tr_file_unavailable" formatted="false">Не вдалося відкрити файл.</string>
+    <string name="tr_files_hint" formatted="false">Онови список файлів із папки shared на ПК.</string>
+    <string name="tr_files_load_failed" formatted="false">Не вдалося завантажити список. Натисніть «Оновити», щоб повторити.</string>
+    <string name="tr_files_save_location_body" formatted="false">Папка Завантаження\\PCPhoneRemote та папка проєкту shared</string>
+    <string name="tr_files_save_location_title" formatted="false">Куди зберігаються файли на ПК:</string>
+    <string name="tr_hide" formatted="false">Сховати</string>
+    <string name="tr_hold_badge" formatted="false">УТРИМУВАТИ</string>
+    <string name="tr_hold_hint" formatted="false">Утримуйте кнопку 1.2 секунди для захисту від випадкового натискання</string>
+    <string name="tr_host_hint" formatted="false">Локальна адреса або Relay URL</string>
+    <string name="tr_host_label" formatted="false">Адреса комп\'ютера / Relay URL</string>
+    <string name="tr_https_pinned_badge" formatted="false">HTTPS (Pin)</string>
+    <string name="tr_https_required_public_host" formatted="false">Для зовнішніх інтернет-адрес поза локальною мережею обов\'язковий HTTPS.</string>
+    <string name="tr_https_tls_badge" formatted="false">HTTPS</string>
+    <string name="tr_idle" formatted="false">Усе під рукою</string>
+    <string name="tr_import_placeholder" formatted="false">Вставте код налаштування або прив\'язки</string>
+    <string name="tr_import_profile_action" formatted="false">Імпорт</string>
+    <string name="tr_import_profile_error" formatted="false">Не вдалося прочитати код налаштування.</string>
+    <string name="tr_import_profile_message" formatted="false">Встав код pcphone://enroll?... або pcphone://add?... із вікна налаштування на ПК</string>
+    <string name="tr_import_profile_saved" formatted="false">Пристрій імпортовано.</string>
+    <string name="tr_import_profile_title" formatted="false">Імпорт коду</string>
+    <string name="tr_in_progress" formatted="false">Дочекайся завершення операції</string>
+    <string name="tr_invalid_address" formatted="false">Перевір адресу та порт (1–65535).</string>
+    <string name="tr_kill_proc_action" formatted="false">Завершити</string>
+    <string name="tr_kill_proc_confirm_title" formatted="false">Завершити процес?</string>
+    <string name="tr_lan_http_badge" formatted="false">HTTP (LAN)</string>
+    <string name="tr_language_subtitle" formatted="false">Обери мову інтерфейсу застосунку.</string>
+    <string name="tr_language_title" formatted="false">Мова</string>
+    <string name="tr_linux_sign_in_cta" formatted="false">Розблокувати сесію Linux</string>
+    <string name="tr_live_keyboard_hint" formatted="false">Текст прямо у вікно ПК...</string>
+    <string name="tr_live_keyboard_title" formatted="false">Клавіатура та хоткеї ПК</string>
+    <string name="tr_loading_files" formatted="false">Завантаження файлів...</string>
+    <string name="tr_lock_sub" formatted="false">Заблокувати</string>
+    <string name="tr_lock_title" formatted="false">Замок</string>
+    <string name="tr_login_failed" formatted="false">Невірний PIN-код ПК (перевірте PIN у списку Комп\'ютерів) або сервер відхилив запит</string>
+    <string name="tr_media" formatted="false">Музика та звук</string>
+    <string name="tr_memory" formatted="false">Пам\'ять</string>
+    <string name="tr_mint" formatted="false">М\'ята</string>
+    <string name="tr_minutes" formatted="false">хв</string>
+    <string name="tr_missing_host" formatted="false">Спочатку додай адресу ПК у вкладці Налаштування.</string>
+    <string name="tr_motion_title" formatted="false">Анімації</string>
+    <string name="tr_mute" formatted="false">Вимкнути / увімкнути звук</string>
+    <string name="tr_mute_title" formatted="false">Звук</string>
+    <string name="tr_next" formatted="false">Наступний трек</string>
+    <string name="tr_no_history" formatted="false">Тут з\'являться виконані команди</string>
+    <string name="tr_not_checked" formatted="false">Натисни оновити для підключення</string>
+    <string name="tr_not_configured" formatted="false">Не налаштовано</string>
+    <string name="tr_ocean" formatted="false">Океан</string>
+    <string name="tr_onboarding_steps" formatted="false">1. Запусти сервер на комп\'ютері (start-hidden.vbs).\n2. Відкрий configure.bat, щоб налаштувати вхід у Windows або скопіювати код.\n3. Додай або імпортуй ПК тут.</string>
+    <string name="tr_onboarding_subtitle" formatted="false">Створи профіль комп\'ютера або встав код прив\'язки з ПК.</string>
+    <string name="tr_onboarding_title" formatted="false">Додай перший ПК</string>
+    <string name="tr_online" formatted="false">На зв\'язку</string>
+    <string name="tr_open_pc_folder_btn" formatted="false">Відкрити папку з файлами на екрані ПК</string>
+    <string name="tr_open_pc_folder_history" formatted="false">Відкрити папку на ПК</string>
+    <string name="tr_open_store" formatted="false">Відкрити магазин</string>
+    <string name="tr_optional" formatted="false">Необов\'язково</string>
+    <string name="tr_pair_action_btn" formatted="false">Прив\'язати</string>
+    <string name="tr_palette_title" formatted="false">Кольорова схема</string>
+    <string name="tr_pc_clipboard_pull" formatted="false">З буфера ПК</string>
+    <string name="tr_pc_clipboard_send" formatted="false">У буфер обміну ПК</string>
+    <string name="tr_pc_clipboard_synced" formatted="false">Буфер обміну ПК оновлено</string>
+    <string name="tr_pc_key_fingerprint" formatted="false">Відбиток ключа ПК</string>
+    <string name="tr_phone_pin_label" formatted="false">PIN-код для входу з телефона</string>
+    <string name="tr_phone_pin_placeholder" formatted="false">Введіть PIN, заданий у configure.bat</string>
+    <string name="tr_pin_hint" formatted="false">Код доступу до сервера</string>
+    <string name="tr_pin_paired_placeholder" formatted="false">Прив\'язано токеном (PIN потрібен лише для переприв\'язки)</string>
+    <string name="tr_pin_placeholder" formatted="false">Введіть PIN сервера</string>
+    <string name="tr_pin_required" formatted="false">Введи PIN сервера.</string>
+    <string name="tr_play_pause" formatted="false">Відтворення / пауза</string>
+    <string name="tr_port_hint" formatted="false">Порт підключення</string>
+    <string name="tr_port_label" formatted="false">Порт</string>
+    <string name="tr_power_sub" formatted="false">Скидання та вимк.</string>
+    <string name="tr_power_title" formatted="false">Живлення</string>
+    <string name="tr_previous" formatted="false">Попередній трек</string>
+    <string name="tr_processes_empty_hint" formatted="false">Натисніть «Оновити», щоб завантажити список ресурсоємних процесів ПК.</string>
+    <string name="tr_processes_title" formatted="false">Активні процеси Windows</string>
+    <string name="tr_profile_name_hint" formatted="false">Наприклад: Домашній ПК</string>
+    <string name="tr_profile_name_label" formatted="false">Назва пристрою</string>
+    <string name="tr_profiles_title" formatted="false">Комп\'ютери</string>
+    <string name="tr_qr_connected_success" formatted="false">Комп\'ютер додано по QR-коду!</string>
+    <string name="tr_rate_limited" formatted="false">Забагато спроб. Зачекай хвилину.</string>
+    <string name="tr_rdp_address" formatted="false">Адреса комп\'ютера Windows</string>
+    <string name="tr_rdp_explanation" formatted="false">Відкриється RDP-клієнт для звичайного входу у Windows. Потрібні підтримувана редакція Windows (Pro / Enterprise), увімкнений віддалений робочий стіл і доступна адреса ПК або RD Gateway. Пароль вводиться в RDP-клієнті. Фізичний екран ПК залишиться заблокованим; relay застосунку RDP не передає.</string>
+    <string name="tr_rdp_install" formatted="false">Встанови Windows App або сумісний RDP-клієнт на телефон.</string>
+    <string name="tr_rdp_missing" formatted="false">На ПК заповни rdp.host у config.json, за потреби port, username та gateway, а потім перезапусти сервер. Вкажи адресу, доступну для телефона.</string>
+    <string name="tr_rdp_settings_btn" formatted="false">Налаштування RDP-клієнта</string>
+    <string name="tr_rdp_simple" formatted="false">Вкажи адресу ПК. Спочатку увімкни віддалений робочий стіл у Windows. Пароль вводиться в RDP-клієнті.</string>
+    <string name="tr_rdp_user" formatted="false">Ім\'я користувача Windows</string>
+    <string name="tr_ready" formatted="false">Готово. Перевір IP, порт і PIN, а потім онови статус.</string>
+    <string name="tr_receive_text" formatted="false">Отримати текст із ПК</string>
+    <string name="tr_recent" formatted="false">Останні дії</string>
+    <string name="tr_refresh" formatted="false">Оновити</string>
+    <string name="tr_remote_login" formatted="false">Вхід у Windows</string>
+    <string name="tr_replace_draft" formatted="false">Поточний текст буде замінено нотаткою з комп\'ютера.</string>
+    <string name="tr_replay_tour_btn" formatted="false">Показати навчання та підказки</string>
+    <string name="tr_restart_sub" formatted="false">Утримуй 1.2 сек</string>
+    <string name="tr_restart_title" formatted="false">Перезапуск</string>
+    <string name="tr_rose" formatted="false">Троянда</string>
+    <string name="tr_save_profile_title" formatted="false">Зберегти пристрій</string>
+    <string name="tr_scan_found_prefix" formatted="false">Знайдено ПК у мережі: </string>
+    <string name="tr_scan_network_btn" formatted="false">Знайти ПК у Wi-Fi</string>
+    <string name="tr_scan_none_found" formatted="false">ПК не знайдено. Перевірте, що телефон і ПК в одній мережі Wi-Fi та відкриті порти 8765/8766.</string>
+    <string name="tr_scan_pick_title" formatted="false">Оберіть ПК у мережі</string>
+    <string name="tr_scan_qr_camera_btn" formatted="false">Сканувати QR-код з ПК</string>
+    <string name="tr_scan_qr_camera_prompt" formatted="false">Наведіть камеру на QR-код у програмі на ПК</string>
+    <string name="tr_scanning_network" formatted="false">Сканую локальну мережу Wi-Fi...</string>
+    <string name="tr_scene_away" formatted="false">Відійшов</string>
+    <string name="tr_scene_movie" formatted="false">Кіно</string>
+    <string name="tr_scene_night" formatted="false">Нічний режим</string>
+    <string name="tr_scene_presentation" formatted="false">Презентація</string>
+    <string name="tr_scene_work" formatted="false">Робота</string>
+    <string name="tr_scenes_title" formatted="false">Сценарії в 1 тап</string>
+    <string name="tr_schedule" formatted="false">Запустити</string>
+    <string name="tr_screen_auto_refresh" formatted="false">Автооновлення</string>
+    <string name="tr_screen_capture_btn" formatted="false">Знімок</string>
+    <string name="tr_screen_off_btn" formatted="false">Вимкнути екран (без сну)</string>
+    <string name="tr_screen_tap_double" formatted="false">2× клік</string>
+    <string name="tr_screen_tap_left" formatted="false">ЛКМ</string>
+    <string name="tr_screen_tap_right" formatted="false">ПКМ</string>
+    <string name="tr_screen_view_btn" formatted="false">Живий екран і клік</string>
+    <string name="tr_selected_device_title" formatted="false">Активний ПК</string>
+    <string name="tr_send" formatted="false">Надіслати</string>
+    <string name="tr_send_file" formatted="false">Надіслати файл на ПК</string>
+    <string name="tr_sending" formatted="false">Виконую запит...</string>
+    <string name="tr_session_locked" formatted="false">На зв\'язку · Windows заблоковано</string>
+    <string name="tr_shared_files" formatted="false">Файли комп\'ютера</string>
+    <string name="tr_shared_text" formatted="false">Спільний текст</string>
+    <string name="tr_show" formatted="false">Показати</string>
+    <string name="tr_shutdown_sub" formatted="false">Утримуй 1.2 сек</string>
+    <string name="tr_shutdown_title" formatted="false">Вимкнути</string>
+    <string name="tr_sleep_sub" formatted="false">Режим сну</string>
+    <string name="tr_sleep_title" formatted="false">Сон</string>
+    <string name="tr_strict_https_blocked" formatted="false">Нешифрований HTTP заборонено в режимі «Лише HTTPS».</string>
+    <string name="tr_strict_https_title" formatted="false">Лише HTTPS (блокувати HTTP)</string>
+    <string name="tr_subtitle" formatted="false">Вхід у Windows з телефона, звук, тачпад, макроси, файли та живлення.</string>
+    <string name="tr_tab_devices" formatted="false">Пристрої</string>
+    <string name="tr_tab_remote" formatted="false">Пульт</string>
+    <string name="tr_tab_settings" formatted="false">Налаштування</string>
+    <string name="tr_tab_studio" formatted="false">Студія Pro</string>
+    <string name="tr_test_title" formatted="false">Перевірити підключення</string>
+    <string name="tr_text_hint" formatted="false">Текст, посилання або нотатка…</string>
+    <string name="tr_theme_dark" formatted="false">Темна</string>
+    <string name="tr_theme_light" formatted="false">Світла</string>
+    <string name="tr_theme_title" formatted="false">Тема</string>
+    <string name="tr_timer" formatted="false">Таймер</string>
+    <string name="tr_timer_warning" formatted="false">Windows примусово закриє програми за таймером. Збережи роботу перед запуском. Таймер можна скасувати.</string>
+    <string name="tr_tip_remote" formatted="false">Підказка: «Розблокувати» входить з екрана блокування, «Розбудити ПК» вмикає по мережі (WoL), а плеєр керує звуком.</string>
+    <string name="tr_tip_settings" formatted="false">Підказка: натисніть «Знайти ПК у Wi-Fi» або «Сканувати QR / Вставити код», щоб підключити Windows або Linux ПК за секунди.</string>
+    <string name="tr_tip_studio" formatted="false">Підказка: водіть пальцем по тачпаду для курсора, торкніться — ЛКМ, двома пальцями — ПКМ, нижче — кнопки Stream Deck.</string>
+    <string name="tr_tip_transfer" formatted="false">Підказка: оберіть файл для надсилання в спільну папку ПК або миттєво синхронізуйте текст і посилання через буфер.</string>
+    <string name="tr_tofu_body" formatted="false">Звірте відбиток SHA-256 із панеллю керування на ПК перед збереженням:</string>
+    <string name="tr_tofu_pin_mismatch_body" formatted="false">ПК надав інший TLS-сертифікат замість закріпленого раніше. Підтвердьте лише якщо ви перевипускали сертифікат на ПК:</string>
+    <string name="tr_tofu_pin_mismatch_title" formatted="false">Сертифікат ПК змінився!</string>
+    <string name="tr_tofu_title" formatted="false">Довіряти HTTPS-сертифікату ПК?</string>
+    <string name="tr_tofu_trust_btn" formatted="false">Довіряти й закріпити</string>
+    <string name="tr_touchpad_gestures" formatted="false">Тап = ЛКМ · Довгий тап = ПКМ · 2x тап = Подвійний клік</string>
+    <string name="tr_touchpad_hint" formatted="false">Ведіть пальцем для курсора · Тап — лівий клік</string>
+    <string name="tr_touchpad_title" formatted="false">Тачпад і пульт презентацій</string>
+    <string name="tr_tour_done" formatted="false">Почати роботу</string>
+    <string name="tr_tour_next" formatted="false">Далі</string>
+    <string name="tr_tour_prev" formatted="false">Назад</string>
+    <string name="tr_tour_step1_body" formatted="false">Запустіть інсталятор на Windows або Linux, потім натисніть «Знайти ПК у Wi-Fi» або відскануйте QR-код — вводити IP вручну не потрібно.</string>
+    <string name="tr_tour_step1_title" formatted="false">1. Швидке підключення до ПК</string>
+    <string name="tr_tour_step2_body" formatted="false">Один і той самий PIN-код використовується і для підключення до сервера, і для розблокування екрана входу Windows або Linux.</string>
+    <string name="tr_tour_step2_title" formatted="false">2. Єдиний PIN-код</string>
+    <string name="tr_tour_step3_body" formatted="false">На вкладці «Пульт» доступні живлення, сон, блокування й таймери, а в Studio Pro — тачпад-миша, гарячі клавіші та гучність.</string>
+    <string name="tr_tour_step3_title" formatted="false">3. Тачпад, медіа та Wake-on-LAN</string>
+    <string name="tr_tour_step4_body" formatted="false">Передавайте файли між телефоном і ПК, синхронізуйте нотатки та налаштуйте вхід за відбитком з екрана блокування.</string>
+    <string name="tr_tour_step4_title" formatted="false">4. Linux, файли та вхід з телефона</string>
+    <string name="tr_tour_title" formatted="false">Швидкий старт</string>
+    <string name="tr_transfer_cancelled" formatted="false">Передачу файлу скасовано</string>
+    <string name="tr_unit_byte" formatted="false">Б</string>
+    <string name="tr_unit_day" formatted="false">д</string>
+    <string name="tr_unit_gb" formatted="false">ГБ</string>
+    <string name="tr_unit_hour" formatted="false">год</string>
+    <string name="tr_unit_kb" formatted="false">КБ</string>
+    <string name="tr_unit_mb" formatted="false">МБ</string>
+    <string name="tr_unit_min_short" formatted="false">хв</string>
+    <string name="tr_unlock_action_btn" formatted="false">Розблокувати Windows</string>
+    <string name="tr_unlock_already_unlocked" formatted="false">Ключ перевірено! Сесія Windows вже розблокована (заблокуйте ПК кнопкою «Замок» або Win+L для входу з екрана блокування).</string>
+    <string name="tr_unlock_banner_body" formatted="false">Ви можете розблокувати ПК зі смартфона! Відкрийте на комп\'ютері configure.bat, один раз введіть пароль облікового запису Microsoft / Windows, задайте короткий PIN для телефона та вставте код прив\'язки сюди.</string>
+    <string name="tr_unlock_banner_title" formatted="false">Вхід у Windows через телефон</string>
+    <string name="tr_unlock_bind_btn" formatted="false">Прив\'язати вхід із телефона</string>
+    <string name="tr_unlock_enrolled_badge" formatted="false">Вхід прив\'язано</string>
+    <string name="tr_unlock_hero_cta" formatted="false">Увійти в систему з телефона</string>
+    <string name="tr_unlock_hero_ready" formatted="false">Розблокувати Windows</string>
+    <string name="tr_unlock_key_removed" formatted="false">Ключ входу на телефоні видалено</string>
+    <string name="tr_unlock_mode_password" formatted="false">Ввести пароль / PIN із телефона</string>
+    <string name="tr_unlock_mode_vault" formatted="false">Зашифрований ключ + Біометрія</string>
+    <string name="tr_unlock_not_enrolled_badge" formatted="false">Потрібна прив\'язка на ПК</string>
+    <string name="tr_unlock_password_hint" formatted="false">Введіть пароль від Windows для входу</string>
+    <string name="tr_unlock_password_label" formatted="false">Пароль або PIN облікового запису Windows</string>
+    <string name="tr_unlock_rdp_fallback" formatted="false">Відкрити RDP-клієнт (віддалений екран)</string>
+    <string name="tr_unlock_settings_hint" formatted="false">Для входу в систему з телефона спочатку підтвердьте свій пароль/PIN Windows в утиліті configure.bat на ПК та вставте одноразовий код прив\'язки.</string>
+    <string name="tr_unlock_sheet_title" formatted="false">Вхід у систему Windows</string>
+    <string name="tr_unlock_sheet_warning" formatted="false">Важливо: на ПК (у configure.bat) потрібно 1 раз вказати пароль акаунта Microsoft / Windows і задати зручний короткий PIN для телефона. Передача захищена наскрізним шифруванням ECDH P-256 + AES-256-GCM.</string>
+    <string name="tr_unlock_step1" formatted="false">1. Отримання одноразового крипто-виклику (Challenge)</string>
+    <string name="tr_unlock_step2" formatted="false">2. E2E-шифрування та підпис ключем Android Keystore</string>
+    <string name="tr_unlock_step3" formatted="false">3. Передача в екран входу Windows (LogonUI)</string>
+    <string name="tr_unlock_sub_key" formatted="false">E2E Split-Key / Пароль</string>
+    <string name="tr_unlock_sub_pc_ready" formatted="false">ПК налаштовано · Натисніть для входу</string>
+    <string name="tr_unlock_sub_pin" formatted="false">Вхід за PIN-кодом телефона</string>
+    <string name="tr_unlock_sub_prebind" formatted="false">Через попередню прив\'язку у Windows configure.bat</string>
+    <string name="tr_unlock_success" formatted="false">Вхід у Windows виконано!</string>
+    <string name="tr_unlock_tab_bio" formatted="false">Ключ + Біометрія</string>
+    <string name="tr_unlock_tab_password" formatted="false">Пароль Windows</string>
+    <string name="tr_unlock_tab_pin" formatted="false">За PIN телефона</string>
+    <string name="tr_unlock_verified_need_provider" formatted="false">Крипто-ключ телефона перевірено! Щоб входити на заблокованому екрані (Win+L), запустіть install-unlock.bat від Адміністратора на ПК.</string>
+    <string name="tr_unpair_btn" formatted="false">Відв\'язати</string>
+    <string name="tr_update_server" formatted="false">Онови сервер і relay до версії 2.0.</string>
+    <string name="tr_uptime" formatted="false">Час роботи</string>
+    <string name="tr_use_pc_settings" formatted="false">Налаштування з ПК</string>
+    <string name="tr_violet" formatted="false">Бузок</string>
+    <string name="tr_volume_down" formatted="false">Тихіше</string>
+    <string name="tr_volume_up" formatted="false">Гучніше</string>
+    <string name="tr_win_account_password_label" formatted="false">Пароль акаунта Microsoft / Windows</string>
+    <string name="tr_win_account_password_placeholder" formatted="false">E2E зашифроване надсилання пароля</string>
+    <string name="tr_wol_awake_success" formatted="false">ПК прокинувся і вийшов на зв\'язок!</string>
+    <string name="tr_wol_diag_no_mac" formatted="false">Не вказано коректну MAC-адресу. Підключіться до увімкненого ПК один раз по Wi-Fi (MAC збережеться автоматично) або скопіюйте її з панелі /desktop на ПК.</string>
+    <string name="tr_wol_diag_timeout" formatted="false">Перевірте: 1) Телефон і ПК в одній підмережі Wi-Fi (без гостьової ізоляції); 2) У BIOS і властивостях мережевої карти увімкнено Wake-on-LAN / Power On By PCI-E; 3) Деякі ПК прокидаються лише зі сну або потребують вимкнення Fast Startup.</string>
+    <string name="tr_wol_hint" formatted="false">Телефон і ПК мають бути підключені до однієї мережі Wi-Fi. У BIOS материнської плати має бути увімкнено «Power On By PCI-E / Onboard LAN».</string>
+    <string name="tr_wol_mac_label" formatted="false">MAC-адреса мережевої карти ПК</string>
+    <string name="tr_wol_polling_progress" formatted="false">Пакет надіслано — очікуємо пробудження ПК...</string>
+    <string name="tr_wol_retry_btn" formatted="false">Повторити пакет</string>
+    <string name="tr_wol_sent_prefix" formatted="false">Magic Packet надіслано</string>
+    <string name="tr_wol_timeout_title" formatted="false">ПК не відповів за 24 сек</string>
+    <string name="tr_wol_title" formatted="false">Wake-on-LAN (Увімкнення ПК через мережу)</string>
+    <string name="tr_wol_wake_btn" formatted="false">Розбудити ПК (Magic Packet)</string>
+    <string name="tr_arrive_home_btn" formatted="false">Прийшов додому (WoL + Вхід)</string>
+    <string name="tr_pc_audio_btn" formatted="false">Звук з ПК</string>
+    <string name="tr_phone_mic_btn" formatted="false">Мікрофон</string>
+    <string name="tr_mon_primary" formatted="false">Основний</string>
+    <string name="tr_mon_duplicate" formatted="false">Дублювати</string>
+    <string name="tr_mon_extend" formatted="false">Розширити</string>
+    <string name="tr_mon_second" formatted="false">2-й екран</string>
+    <string name="tr_night_light" formatted="false">Night Light</string>
+    <string name="tr_drag_lock" formatted="false">Drag-Lock</string>
+    <string name="tr_presenter_btn" formatted="false">Презентер</string>
+    <string name="tr_presenter_notes" formatted="false">Нотатки доповідача...</string>
+    <string name="tr_laser_hint" formatted="false">Утримуйте і ведіть для лазерної указки</string>
+    <string name="tr_blackout_btn" formatted="false">Чорний екран</string>
+    <string name="tr_add_button" formatted="false">+ Кнопка</string>
+    <string name="tr_scripts_title" formatted="false">Перевірені скрипти ПК</string>
+    <string name="tr_scripts_empty" formatted="false">Додайте дозволені скрипти у /desktop на ПК.</string>
+    <string name="tr_script_confirm_title" formatted="false">Запустити перевірений скрипт?</string>
+    <string name="tr_audit_title" formatted="false">Журнал аудиту безпеки</string>
+    <string name="tr_audit_empty" formatted="false">Подій аудиту поки немає.</string>
+    <string name="tr_auto_lock_title" formatted="false">Авто-блокування при виході</string>
+    <string name="tr_home_wifi_label" formatted="false">Домашній Wi-Fi SSID (опц.)</string>
+    <string name="tr_switch_desktop" formatted="false">Стіл</string>
+    <string name="tr_delete" formatted="false">Видалити</string>
+    <string name="tr_run" formatted="false">Пуск</string>
+    <string name="tr_clear" formatted="false">Очистити</string>
+    <string name="tr_mic_perm_needed" formatted="false">Потрібен доступ до мікрофона для трансляції на ПК.</string>
+</resources>

@@ -62,7 +62,83 @@ def collect_pc_files(include_launcher_exe: bool = True) -> list[tuple[Path, str]
         for path in sorted(ASSETS_DIR.iterdir(), key=lambda p: p.name.casefold()):
             if path.is_file():
                 items.append((path, f"pc-phone-remote/assets/{path.name}"))
+
+    web_dir = PC_DIR / "web"
+    if web_dir.exists():
+        for path in sorted(web_dir.rglob("*"), key=lambda p: str(p).casefold()):
+            if path.is_file():
+                rel = path.relative_to(PC_DIR).as_posix()
+                items.append((path, f"pc-phone-remote/{rel}"))
+
+    embed_dir = PC_DIR / "python-embed"
+    if embed_dir.exists():
+        for path in sorted(embed_dir.rglob("*"), key=lambda p: str(p).casefold()):
+            if path.is_file() and path.suffix.lower() != ".pyc":
+                rel = path.relative_to(PC_DIR).as_posix()
+                items.append((path, f"pc-phone-remote/{rel}"))
     return items
+
+
+def prepare_python_embed_bundle(py_version: str = "3.12.8") -> Path:
+    """Download & stage Windows x64 embeddable Python + core wheels into `pc-phone-remote/python-embed`."""
+    import urllib.request
+
+    embed_dir = PC_DIR / "python-embed"
+    py_exe = embed_dir / "python.exe"
+    if py_exe.exists() and (embed_dir / "Lib" / "site-packages" / "PIL").exists():
+        print(f"Reusing staged embeddable Python in {embed_dir}")
+        return embed_dir
+
+    if embed_dir.exists():
+        shutil.rmtree(embed_dir)
+    embed_dir.mkdir(parents=True, exist_ok=True)
+
+    url = f"https://www.python.org/ftp/python/{py_version}/python-{py_version}-embed-amd64.zip"
+    print(f"Downloading official Python embeddable runtime: {url}...")
+    with tempfile.TemporaryDirectory() as tmp:
+        zip_path = Path(tmp) / "python-embed.zip"
+        urllib.request.urlretrieve(url, zip_path)
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            zf.extractall(embed_dir)
+
+    for pth in embed_dir.glob("python*._pth"):
+        lines = []
+        for raw in pth.read_text("utf-8").splitlines():
+            s = raw.strip()
+            if s == "#import site":
+                lines.append("import site")
+            else:
+                lines.append(raw)
+        if "Lib\\site-packages" not in "\n".join(lines):
+            lines.insert(-1 if lines else 0, "Lib\\site-packages")
+        pth.write_text("\n".join(lines) + "\n", "utf-8")
+
+    site_pkgs = embed_dir / "Lib" / "site-packages"
+    site_pkgs.mkdir(parents=True, exist_ok=True)
+    major_minor = "".join(py_version.split(".")[:2])
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pip",
+            "install",
+            "--disable-pip-version-check",
+            "--only-binary=:all:",
+            "--platform",
+            "win_amd64",
+            "--python-version",
+            major_minor,
+            "--target",
+            str(site_pkgs),
+            "qrcode",
+            "pillow",
+            "psutil",
+            "pystray",
+        ],
+        check=True,
+    )
+    print(f"Staged self-contained Python runtime in {embed_dir}")
+    return embed_dir
 
 
 def collect_unlock_files() -> list[tuple[Path, str]]:
@@ -224,9 +300,16 @@ namespace PCPhoneRemoteLauncher
             }
         }
 
-        private static string FindPythonExecutable(out bool isPyLauncher)
+        private static string FindPythonExecutable(string appDir, out bool isPyLauncher)
         {
             isPyLauncher = false;
+            if (!string.IsNullOrEmpty(appDir))
+            {
+                string embedW = Path.Combine(appDir, "python-embed", "pythonw.exe");
+                if (IsRealExecutable(embedW)) return embedW;
+                string embedC = Path.Combine(appDir, "python-embed", "python.exe");
+                if (IsRealExecutable(embedC)) return embedC;
+            }
             string[] names = new string[] { "pythonw.exe", "python.exe", "pyw.exe", "py.exe" };
             string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             string[] extraDirs = new string[]
@@ -295,7 +378,7 @@ namespace PCPhoneRemoteLauncher
         private static bool StartPythonHidden(string workDir, string scriptPath, string extraArgs)
         {
             bool isPyLauncher;
-            string pyExe = FindPythonExecutable(out isPyLauncher);
+            string pyExe = FindPythonExecutable(workDir, out isPyLauncher);
             if (string.IsNullOrEmpty(pyExe)) return false;
 
             string prefix = isPyLauncher ? "-3 " : "";
@@ -571,9 +654,14 @@ namespace PCPhoneRemoteSetup
             }
         }
 
-        public static string FindPython(out bool isPyLauncher)
+        public static string FindPython(string pcDir, out bool isPyLauncher)
         {
             isPyLauncher = false;
+            if (!string.IsNullOrEmpty(pcDir))
+            {
+                string bundled = Path.Combine(pcDir, "python-embed", "python.exe");
+                if (IsRealExe(bundled)) return bundled;
+            }
             string[] names = new string[] { "python.exe", "py.exe" };
             string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             string[] extraDirs = new string[]
@@ -631,17 +719,7 @@ namespace PCPhoneRemoteSetup
             progress(8, Loc.Get(lang, "stepStopping"));
             StopRunningInstances();
 
-            progress(18, Loc.Get(lang, "stepCheckingPy"));
-            bool isPyLauncher;
-            string pyExe = FindPython(out isPyLauncher);
-            if (string.IsNullOrEmpty(pyExe))
-            {
-                progress(22, Loc.Get(lang, "stepInstallPy"));
-                TryInstallPythonWinget();
-                pyExe = FindPython(out isPyLauncher);
-            }
-
-            progress(34, Loc.Get(lang, "stepExtracting"));
+            progress(24, Loc.Get(lang, "stepExtracting"));
             Directory.CreateDirectory(opts.InstallDir);
             ExtractEmbeddedPayload(opts.InstallDir);
 
@@ -649,10 +727,21 @@ namespace PCPhoneRemoteSetup
             string launcherExe = Path.Combine(pcDir, "PCPhoneRemote.exe");
             Directory.CreateDirectory(Path.Combine(pcDir, "shared"));
 
-            progress(55, Loc.Get(lang, "stepPin"));
+            progress(42, Loc.Get(lang, "stepCheckingPy"));
+            bool isPyLauncher;
+            string pyExe = FindPython(pcDir, out isPyLauncher);
+            bool hasBundledPy = File.Exists(Path.Combine(pcDir, "python-embed", "python.exe"));
+            if (string.IsNullOrEmpty(pyExe))
+            {
+                progress(48, Loc.Get(lang, "stepInstallPy"));
+                TryInstallPythonWinget();
+                pyExe = FindPython(pcDir, out isPyLauncher);
+            }
+
+            progress(58, Loc.Get(lang, "stepPin"));
             ConfigureUnifiedPin(pcDir, opts.Pin, pyExe, isPyLauncher);
 
-            if (!string.IsNullOrEmpty(pyExe))
+            if (!string.IsNullOrEmpty(pyExe) && !hasBundledPy)
             {
                 progress(68, Loc.Get(lang, "stepDeps"));
                 InstallPythonDeps(pyExe, isPyLauncher);
@@ -890,7 +979,7 @@ namespace PCPhoneRemoteSetup
                 string ps1 = Path.Combine(installDir, "windows-unlock", "install-unlock.ps1");
                 if (File.Exists(ps1))
                 {
-                    sb.Append("& '").Append(ps1.Replace("'", "''")).Append("'; ");
+                    sb.Append("& '").Append(ps1.Replace("'", "''")).Append("' -DryRun; if ($LASTEXITCODE -eq 0) { & '").Append(ps1.Replace("'", "''")).Append("' }; ");
                 }
             }
             if (sb.Length == 0) return;
@@ -904,6 +993,32 @@ namespace PCPhoneRemoteSetup
                 psi.UseShellExecute = true;
                 Process p = Process.Start(psi);
                 if (p != null) p.WaitForExit(35000);
+            }
+            catch { }
+        }
+
+        public static void RollbackUnlock(string installDir)
+        {
+            string ps1 = Path.Combine(installDir, "windows-unlock", "install-unlock.ps1");
+            StringBuilder sb = new StringBuilder();
+            if (File.Exists(ps1))
+            {
+                sb.Append("& '").Append(ps1.Replace("'", "''")).Append("' -Rollback");
+            }
+            else
+            {
+                sb.Append("Remove-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\Credential Providers\\{D7F4C9E2-54C9-4E6D-9B0C-48E71F6A8C21}' -Recurse -Force -ErrorAction SilentlyContinue; ");
+                sb.Append("Stop-Service -Name 'PCPhoneRemoteUnlock' -Force -ErrorAction SilentlyContinue; sc.exe delete PCPhoneRemoteUnlock > $null 2>&1");
+            }
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo();
+                psi.FileName = "powershell.exe";
+                psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"" + sb.ToString().Replace("\"", "\\\"") + "\"";
+                psi.Verb = "runas";
+                psi.UseShellExecute = true;
+                Process p = Process.Start(psi);
+                if (p != null) p.WaitForExit(25000);
             }
             catch { }
         }
@@ -1311,6 +1426,22 @@ namespace PCPhoneRemoteSetup
             chkAutostart = CreateOption(true, 24, 192);
             chkFirewall = CreateOption(true, 24, 224);
             chkUnlock = CreateOption(false, 24, 256);
+            chkUnlock.Width = 490;
+
+            Button btnRollbackUnlock = new Button();
+            btnRollbackUnlock.Text = "Rollback Unlock";
+            btnRollbackUnlock.SetBounds(524, 254, 172, 28);
+            btnRollbackUnlock.FlatStyle = FlatStyle.Flat;
+            btnRollbackUnlock.FlatAppearance.BorderColor = Color.FromArgb(90, 60, 75);
+            btnRollbackUnlock.BackColor = Color.FromArgb(36, 24, 34);
+            btnRollbackUnlock.ForeColor = Color.FromArgb(251, 113, 133);
+            btnRollbackUnlock.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
+            btnRollbackUnlock.Cursor = Cursors.Hand;
+            btnRollbackUnlock.Click += delegate
+            {
+                InstallerEngine.RollbackUnlock(txtDir.Text.Trim());
+                MessageBox.Show("Windows Unlock rollback requested.", "PC Phone Remote", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            };
 
             btnInstall = new Button();
             btnInstall.SetBounds(24, 330, pageConfig.Width - 48, 48);
@@ -1322,7 +1453,7 @@ namespace PCPhoneRemoteSetup
             btnInstall.Cursor = Cursors.Hand;
             btnInstall.Click += StartInstallClick;
 
-            pageConfig.Controls.AddRange(new Control[] { lblD, txtDir, btnBrowse, lblP, txtPin, chkShortcuts, chkAutostart, chkFirewall, chkUnlock, btnInstall });
+            pageConfig.Controls.AddRange(new Control[] { lblD, txtDir, btnBrowse, lblP, txtPin, chkShortcuts, chkAutostart, chkFirewall, chkUnlock, btnRollbackUnlock, btnInstall });
         }
 
         private CheckBox CreateOption(bool isChecked, int x, int y)
@@ -1490,6 +1621,7 @@ namespace PCPhoneRemoteSetup
         {
             bool silent = false;
             bool uninstall = false;
+            bool rollbackUnlock = false;
             bool help = false;
             InstallOptions opts = new InstallOptions();
             opts.InstallDir = InstallerEngine.DefaultInstallDir();
@@ -1503,6 +1635,7 @@ namespace PCPhoneRemoteSetup
                 if (low == "--help" || low == "-h" || low == "/?") help = true;
                 else if (low == "--silent" || low == "/s") silent = true;
                 else if (low == "--uninstall") uninstall = true;
+                else if (low == "--rollback-unlock") rollbackUnlock = true;
                 else if (low == "--no-autostart") opts.EnableAutostart = false;
                 else if (low == "--no-firewall") opts.OpenFirewall = false;
                 else if (low == "--no-shortcuts") opts.CreateShortcuts = false;
@@ -1518,6 +1651,12 @@ namespace PCPhoneRemoteSetup
                 Native.AttachConsole(-1);
                 Console.WriteLine("PC Phone Remote Setup Installer");
                 Console.WriteLine("Usage: PCPhoneRemote-Setup.exe [--silent] [--lang ru|en|uk] [--dir <path>] [--pin <pin>] [--with-unlock] [--no-autostart] [--no-firewall] [--no-shortcuts] [--no-reg] [--uninstall]");
+                return 0;
+            }
+
+            if (rollbackUnlock)
+            {
+                InstallerEngine.RollbackUnlock(opts.InstallDir);
                 return 0;
             }
 
@@ -1857,11 +1996,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Build PC Phone Remote Windows & Linux installers")
     parser.add_argument("--windows-only", action="store_true")
     parser.add_argument("--linux-only", action="store_true")
+    parser.add_argument("--bundle-python-embed", action="store_true", help="Bundle standalone Windows x64 python-embed runtime")
     args = parser.parse_args()
 
     icon_path = ensure_assets()
     do_win = args.windows_only or (not args.linux_only and os.name == "nt")
     do_lin = args.linux_only or (not args.windows_only)
+
+    if do_win and args.bundle_python_embed:
+        prepare_python_embed_bundle()
 
     if do_win:
         build_windows_installers(icon_path)

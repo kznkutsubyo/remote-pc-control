@@ -442,7 +442,7 @@ def launch_gui() -> None:
     style.configure("Muted.TLabel", background="#13141C", foreground="#9CA3AF", font=("Segoe UI", 9))
     style.configure("Title.TLabel", background="#0B0B10", foreground="#FFFFFF", font=("Segoe UI", 16, "bold"))
     style.configure("TCheckbutton", background="#13141C", foreground="#F2F2F7", font=("Segoe UI", 10))
-    style.configure("Accent.TButton", background="#8B7CFF", foreground="#FFFFFF", font=("Segoe UI", 11, "bold"), padding=10)
+    style.configure("Accent.TButton", background="#8B7CFF", foreground="#0B0B10", font=("Segoe UI", 11, "bold"), padding=10)
     style.map("Accent.TButton", background=[("active", "#7363EB")])
     style.configure("Secondary.TButton", background="#232534", foreground="#F2F2F7", font=("Segoe UI", 9, "bold"), padding=7)
 
@@ -620,14 +620,19 @@ def launch_gui() -> None:
 
         render_qr()
 
-    install_btn = ttk.Button(setup_frame, text="Установить и запустить", style="Accent.TButton")
+    install_label = "Установить и запустить"
+    install_btn = ttk.Button(setup_frame, text=install_label, style="Accent.TButton")
+
+    def show_install_error(message: str) -> None:
+        install_btn.configure(state="normal", text=install_label)
+        messagebox.showerror("Ошибка", message)
 
     def on_install() -> None:
         pin = pin_var.get().strip()
         if len(pin) < 4:
             messagebox.showwarning("PIN-код", "Введите PIN-код длиной минимум 4 символа.")
             return
-        install_btn.configure(state="disabled")
+        install_btn.configure(state="disabled", text="Установка...")
 
         def worker() -> None:
             try:
@@ -643,7 +648,7 @@ def launch_gui() -> None:
                 root.after(0, lambda: show_done_screen(final_cfg))
             except Exception as exc:  # noqa: BLE001
                 append_log(f"ERROR: {exc}")
-                root.after(0, lambda: (install_btn.configure(state="normal"), messagebox.showerror("Ошибка", str(exc))))
+                root.after(0, show_install_error, str(exc))
 
         threading.Thread(target=worker, daemon=True).start()
 

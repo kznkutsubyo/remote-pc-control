@@ -247,6 +247,76 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.request("/login", "pin=replacement-access")[0], 303)
         self.assertEqual(self.request("/api/v2", {"action": "files.list"}, cookie)[0], 401)
 
+    def test_per_device_token_persistence_and_single_device_revocation(self):
+        cfg_path = Path(self.temp.name) / "config.json"
+        self.server.config_path = cfg_path
+        cfg_path.write_text(json.dumps({"pin": "test-access"}), "utf-8")
+
+        # Pair two independent phones using one-time PIN -> device_token exchange
+        st_a, hdr_a, _ = self.request(
+            "/login",
+            "pin=test-access&device_id=phone-alpha&device_name=Pixel+9&platform=android",
+        )
+        self.assertEqual(st_a, 303)
+        tok_a = hdr_a.get("X-Device-Token", "")
+        self.assertTrue(tok_a.startswith("pcpr_dt_"))
+
+        st_b, hdr_b, _ = self.request(
+            "/login",
+            "pin=test-access&device_id=phone-beta&device_name=iPhone+16&platform=ios",
+        )
+        self.assertEqual(st_b, 303)
+        tok_b = hdr_b.get("X-Device-Token", "")
+        self.assertTrue(tok_b.startswith("pcpr_dt_"))
+        self.assertNotEqual(tok_a, tok_b)
+
+        # Raw tokens must NEVER be stored on disk — only SHA-256 token_hash
+        saved_raw = cfg_path.read_text("utf-8")
+        self.assertNotIn(tok_a, saved_raw)
+        self.assertNotIn(tok_b, saved_raw)
+        saved_cfg = json.loads(saved_raw)
+        self.assertEqual(len(saved_cfg["paired_devices"]), 2)
+
+        # Simulate server restart: clear in-memory SESSIONS and cached _paired_devices
+        app.SESSIONS.clear()
+        self.server._paired_devices = None
+
+        # Both Bearer tokens still authenticate from disk without re-sending PIN
+        self.assertEqual(
+            self.request("/api/v2", {"action": "files.list"}, headers={"Authorization": f"Bearer {tok_a}"})[0],
+            200,
+        )
+        self.assertEqual(
+            self.request("/api/v2", {"action": "files.list"}, headers={"Authorization": f"Bearer {tok_b}"})[0],
+            200,
+        )
+
+        # Admin snapshot lists paired devices without exposing token_hash
+        st_adm, _, adm_body = self.request("/api/local/admin")
+        self.assertEqual(st_adm, 200)
+        adm_json = json.loads(adm_body.decode("utf-8"))
+        self.assertEqual(len(adm_json["paired_devices"]), 2)
+        for item in adm_json["paired_devices"]:
+            self.assertNotIn("token_hash", item)
+
+        # Revoke ONLY phone-alpha via Desktop admin action; phone-beta keeps working
+        st_rev, _, rev_body = self.request(
+            "/api/local/admin",
+            {"action": "revoke_device", "device_id": "phone-alpha"},
+            headers={"X-Local-Admin": app.LOCAL_ADMIN_TOKEN},
+        )
+        self.assertEqual(st_rev, 200)
+        self.assertTrue(json.loads(rev_body.decode("utf-8"))["ok"])
+
+        self.assertEqual(
+            self.request("/api/v2", {"action": "files.list"}, headers={"Authorization": f"Bearer {tok_a}"})[0],
+            401,
+        )
+        self.assertEqual(
+            self.request("/api/v2", {"action": "files.list"}, headers={"Authorization": f"Bearer {tok_b}"})[0],
+            200,
+        )
+
     def test_config_pin_reload_replaces_runtime_pin(self):
         path = Path(self.temp.name) / "config.json"
         self.server.config_path = path
@@ -362,6 +432,79 @@ class LinuxSupportTests(unittest.TestCase):
             self.assertIsNone(linux_support.linux_run_power_command("lock"))
             self.assertIsNone(linux_support.linux_run_power_command("sleep"))
 
+    def test_wayland_portal_backend_monitors_and_system_doctor(self):
+        import linux_support
+
+        # 1. Unicode XKB keysym encoding (ASCII + Cyrillic > 0x100)
+        self.assertEqual(linux_support._char_to_xkb_keysym("A"), ord("A"))
+        self.assertEqual(linux_support._char_to_xkb_keysym("Я"), 0x01000000 + ord("Я"))
+        self.assertEqual(linux_support._char_to_xkb_keysym("\n"), 0xFF0D)
+
+        # 2. Pure Wayland session routes touchpad, tap, hotkeys, and typing through WaylandPortalBackend
+        portal = linux_support.WaylandPortalBackend()
+        portal.session_handle = "/org/freedesktop/portal/desktop/session/1_99/pcpr_test"
+        portal.streams = [{
+            "id": 0,
+            "node_id": 42,
+            "name": "Wayland Display 1",
+            "left": 0,
+            "top": 0,
+            "right": 2560,
+            "bottom": 1440,
+            "width": 2560,
+            "height": 1440,
+        }]
+
+        gdbus_calls: list[list[str]] = []
+
+        def fake_run_ok(cmd, timeout=4.0):
+            gdbus_calls.append(cmd)
+            return Mock(returncode=0, stdout="()", stderr="")
+
+        with (
+            patch.object(linux_support, "os") as fake_os,
+            patch.dict(os.environ, {"XDG_SESSION_TYPE": "wayland", "XDG_CURRENT_DESKTOP": "GNOME", "XDG_SESSION_ID": "3"}, clear=False),
+            patch.object(linux_support, "_PORTAL_BACKEND", portal),
+            patch("linux_support._run_ok", side_effect=fake_run_ok),
+            patch("linux_support.shutil.which", side_effect=lambda b: f"/usr/bin/{b}" if b in {"gdbus", "wpctl", "playerctl", "grim", "wl-copy", "wl-paste", "loginctl", "apt"} else None),
+        ):
+            fake_os.name = "posix"
+            fake_os.environ = os.environ
+            fake_os.access.return_value = True
+            fake_os.getpid.return_value = 1234
+
+            self.assertTrue(linux_support.is_wayland_session())
+            mons = linux_support.linux_list_monitors()
+            self.assertEqual(len(mons), 1)
+            self.assertEqual(mons[0]["width"], 2560)
+
+            self.assertEqual(linux_support.linux_handle_touchpad({"type": "move", "dx": 15, "dy": -10}), {"sent": True})
+            self.assertTrue(any("NotifyPointerMotion" in " ".join(c) for c in gdbus_calls))
+
+            self.assertEqual(linux_support.linux_handle_touchpad({"type": "click", "button": "right"}), {"sent": True})
+            self.assertTrue(any("NotifyPointerButton" in " ".join(c) for c in gdbus_calls))
+
+            self.assertTrue(linux_support.linux_tap_screen(0.5, 0.25, mons[0], monitor_idx=0, button="left"))
+            self.assertTrue(any("NotifyPointerMotionAbsolute" in " ".join(c) for c in gdbus_calls))
+
+            self.assertTrue(linux_support.linux_send_hotkey("alt+Tab"))
+            self.assertTrue(linux_support.linux_type_text("Hi"))
+            self.assertTrue(any("NotifyKeyboardKeysym" in " ".join(c) for c in gdbus_calls))
+
+            doc_linux = linux_support.diagnose_system_environment(port=8765)
+            self.assertEqual(doc_linux["os"], "linux")
+            self.assertEqual(doc_linux["session_type"], "wayland")
+            check_ids = {c["id"] for c in doc_linux["checks"]}
+            self.assertTrue({"session", "portal", "audio", "media", "screen", "input", "clipboard", "polkit"}.issubset(check_ids))
+            formatted = linux_support.format_doctor_report(doc_linux)
+            self.assertIn("WAYLAND", formatted)
+            self.assertIn("xdg-desktop-portal", formatted)
+
+        # 3. Live host diagnose_system_environment()
+        live_doc = linux_support.diagnose_system_environment(port=8765)
+        self.assertTrue(live_doc["ok"])
+        self.assertGreaterEqual(len(live_doc["checks"]), 4)
+
 
 class ProFeaturesTests(unittest.TestCase):
     def test_keyboard_and_hotkey_validation(self):
@@ -458,6 +601,36 @@ class ProFeaturesTests(unittest.TestCase):
         sans = tls_helper._build_san_entries(["192.168.1.50", "not-an-ip", "127.0.0.1"])
         self.assertEqual(sans, ["DNS:localhost", "IP:127.0.0.1", "IP:192.168.1.50"])
 
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            cert_p = td_path / "server.crt"
+            key_p = td_path / "server.key"
+            meta_p = td_path / "server.meta.json"
+            with patch.object(tls_helper, "CERTS_DIR", td_path), \
+                 patch.object(tls_helper, "CERT_FILE", cert_p), \
+                 patch.object(tls_helper, "KEY_FILE", key_p), \
+                 patch.object(tls_helper, "META_FILE", meta_p):
+                if tls_helper._find_openssl() is not None:
+                    tls_helper.ensure_local_tls_cert(["192.168.1.50"])
+                    fp1 = tls_helper.cert_sha256_fingerprint()
+                    self.assertEqual(len(fp1), 64)
+                    self.assertEqual(tls_helper.cert_needs_renewal(["192.168.1.50"]), "")
+                    self.assertEqual(tls_helper.cert_needs_renewal(["192.168.1.50", "192.168.1.99"]), "ip_changed")
+                    # Auto-renewal on new LAN IP
+                    tls_helper.ensure_local_tls_cert(["192.168.1.50", "192.168.1.99"])
+                    fp2 = tls_helper.cert_sha256_fingerprint()
+                    self.assertEqual(len(fp2), 64)
+                    self.assertNotEqual(fp1, fp2)
+                    self.assertEqual(tls_helper.cert_needs_renewal(["192.168.1.99"]), "")
+
+                    uri_https = app.setup_uri("123456", 8765, name="DeskPC", https_enabled=True)
+                    self.assertIn("https%3A%2F%2F", uri_https)
+                    self.assertIn(f"tls_fp={fp2}", uri_https)
+
+                    disc = app.discovery_payload(8765, https_enabled=True)
+                    self.assertTrue(disc["https"])
+                    self.assertEqual(disc["tls_sha256"], fp2)
+
         fake_resp = Mock()
         fake_resp.read.return_value = json.dumps({
             "tag_name": "v2.9.0",
@@ -517,7 +690,421 @@ class ProHttpTests(unittest.TestCase):
         resp3 = json.loads(r3.read().decode("utf-8"))
         self.assertEqual(r3.status, 200)
         self.assertEqual(len(resp3["buttons"]), 1)
+        conn3.request(
+            "POST",
+            "/api/local/admin",
+            json.dumps({"action": "system_doctor"}).encode("utf-8"),
+            {"Content-Type": "application/json", "X-Local-Admin": app.LOCAL_ADMIN_TOKEN},
+        )
+        r_doc = conn3.getresponse()
+        doc_payload = json.loads(r_doc.read().decode("utf-8"))
+        self.assertEqual(r_doc.status, 200)
+        self.assertTrue(doc_payload["ok"])
+        self.assertTrue(isinstance(doc_payload.get("checks"), list) and len(doc_payload["checks"]) >= 4)
         conn3.close()
+
+        # Verify Secure cookie attribute is appended when server.https_enabled is True
+        self.server.https_enabled = True
+        try:
+            conn4 = http.client.HTTPConnection("127.0.0.1", self.port, timeout=4)
+            conn4.request(
+                "POST",
+                "/login",
+                b"pin=test-access",
+                {"Content-Type": "application/x-www-form-urlencoded"},
+            )
+            r4 = conn4.getresponse()
+            r4.read()
+            self.assertEqual(r4.status, 303)
+            self.assertIn("Secure", r4.getheader("Set-Cookie") or "")
+            conn4.close()
+        finally:
+            self.server.https_enabled = False
+
+        # Verify authenticated /api/screen.mjpg streams multipart JPEG frames + X-Monitors header
+        from PIL import Image
+        fake_img = Image.new("RGB", (320, 180), (24, 36, 64))
+        with patch("pro_features._grab_screen_rgb", return_value=fake_img), \
+             patch.object(self.server.companion, "session_locked", return_value=False):
+            _, _, _, _, h1 = app.capture_screen_frame(0, max_width=320, quality=50, fast_stream=True)
+            # Identical frame with prev_hash skips JPEG re-encoding (returns b"")
+            dedup_jpeg, _, _, _, _ = app.capture_screen_frame(
+                0, max_width=320, quality=50, fast_stream=True, prev_hash=h1
+            )
+            self.assertEqual(dedup_jpeg, b"")
+
+            tok, _ = app.issue_device_token(self.server, "mjpg-tester", "Pixel", "android", "127.0.0.1")
+            conn5 = http.client.HTTPConnection("127.0.0.1", self.port, timeout=4)
+            conn5.request(
+                "GET",
+                "/api/screen.mjpg?monitor=0&fps=12&q=55&w=480&max_frames=2",
+                headers={"Authorization": f"Bearer {tok}"},
+            )
+            r5 = conn5.getresponse()
+            stream_bytes = r5.read()
+            self.assertEqual(r5.status, 200)
+            self.assertIn("multipart/x-mixed-replace", r5.getheader("Content-Type") or "")
+            self.assertTrue((r5.getheader("X-Monitors") or "").startswith("["))
+            self.assertEqual(stream_bytes.count(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length:"), 2)
+            conn5.close()
+
+    def test_streaming_large_file_upload_multipart_chunked_and_range_download(self):
+        # 1. Auth required on both streaming endpoints (with X-PCPR-Stream marker header)
+        c_unauth = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        c_unauth.request("POST", "/api/files/upload?name=test.bin", b"123", {"Content-Length": "3"})
+        r_u1 = c_unauth.getresponse()
+        r_u1.read()
+        self.assertEqual(r_u1.status, 401)
+        self.assertEqual(r_u1.getheader("X-PCPR-Stream"), "1")
+        c_unauth.request("GET", "/api/files/download?name=test.bin")
+        r_u2 = c_unauth.getresponse()
+        r_u2.read()
+        self.assertEqual(r_u2.status, 401)
+        self.assertEqual(r_u2.getheader("X-PCPR-Stream"), "1")
+        c_unauth.close()
+
+        tok, _ = app.issue_device_token(self.server, "stream-tester", "Pixel 9", "android", "127.0.0.1")
+        auth_hdr = {"Authorization": f"Bearer {tok}"}
+
+        # 2. Stream upload > 8 MiB MAX_FILE (9.5 MiB binary payload) + auto-deduplicate duplicate names
+        big_size = 9 * 1024 * 1024 + 512 * 1024
+        big_payload = (bytes(range(251)) * ((big_size // 251) + 1))[:big_size]
+
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=15)
+        conn.request(
+            "POST",
+            "/api/files/upload?name=movie_clip.mp4",
+            big_payload,
+            {**auth_hdr, "Content-Type": "application/octet-stream", "Content-Length": str(len(big_payload))},
+        )
+        resp = conn.getresponse()
+        meta1 = json.loads(resp.read().decode("utf-8"))
+        self.assertEqual(resp.status, 200)
+        self.assertEqual(meta1["name"], "movie_clip.mp4")
+        self.assertEqual(meta1["size"], big_size)
+
+        # Duplicate upload preserves existing file and saves as movie_clip (1).mp4
+        conn.request(
+            "POST",
+            "/api/files/upload?name=movie_clip.mp4",
+            b"second-copy",
+            {**auth_hdr, "Content-Type": "application/octet-stream", "Content-Length": "11"},
+        )
+        resp_dup = conn.getresponse()
+        meta2 = json.loads(resp_dup.read().decode("utf-8"))
+        self.assertEqual(resp_dup.status, 200)
+        self.assertEqual(meta2["name"], "movie_clip (1).mp4")
+
+        # 3. Transfer-Encoding: chunked upload
+        conn.putrequest("POST", "/api/files/upload?name=chunked_doc.bin")
+        conn.putheader("Authorization", f"Bearer {tok}")
+        conn.putheader("Transfer-Encoding", "chunked")
+        conn.endheaders()
+        part_a = b"HelloChunked-" * 1000
+        part_b = b"WorldEnd!" * 1500
+        conn.send(f"{len(part_a):x}\r\n".encode("ascii") + part_a + b"\r\n")
+        conn.send(f"{len(part_b):x}\r\n".encode("ascii") + part_b + b"\r\n")
+        conn.send(b"0\r\n\r\n")
+        resp_chk = conn.getresponse()
+        meta_chk = json.loads(resp_chk.read().decode("utf-8"))
+        self.assertEqual(resp_chk.status, 200)
+        self.assertEqual(meta_chk["size"], len(part_a) + len(part_b))
+
+        # 4. multipart/form-data streaming upload
+        boundary = "----PCPRStreamBoundary9912"
+        mp_content = b"Multipart binary payload \x00\x01\xfe\xff" * 400
+        mp_body = (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="note"\r\n\r\nignore-me\r\n'
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="file"; filename="archive.tar.gz"\r\n'
+            f"Content-Type: application/gzip\r\n\r\n"
+        ).encode("utf-8") + mp_content + f"\r\n--{boundary}--\r\n".encode("utf-8")
+        conn.request(
+            "POST",
+            "/api/files/upload",
+            mp_body,
+            {**auth_hdr, "Content-Type": f"multipart/form-data; boundary={boundary}", "Content-Length": str(len(mp_body))},
+        )
+        resp_mp = conn.getresponse()
+        meta_mp = json.loads(resp_mp.read().decode("utf-8"))
+        self.assertEqual(resp_mp.status, 200)
+        self.assertEqual(meta_mp["name"], "archive.tar.gz")
+        self.assertEqual(meta_mp["size"], len(mp_content))
+
+        # 5. Configured streaming cap enforcement + zero leftover .tmp files
+        self.server.companion.config["max_stream_file_bytes"] = MAX_FILE
+        try:
+            conn.request(
+                "POST",
+                "/api/files/upload?name=too_big.bin",
+                b"x",
+                {**auth_hdr, "Content-Length": str(MAX_FILE + 1024)},
+            )
+            resp_cap = conn.getresponse()
+            resp_cap.read()
+            self.assertEqual(resp_cap.status, 413)
+        finally:
+            self.server.companion.config.pop("max_stream_file_bytes", None)
+        leftover_tmps = list(Path(self.temp.name).glob("*.tmp")) + list(Path(self.temp.name).glob(".*.tmp"))
+        self.assertEqual(leftover_tmps, [])
+
+        # 6. Full download + HTTP Range (206 Partial Content, suffix range, and 416 out-of-range)
+        conn_dl = http.client.HTTPConnection("127.0.0.1", self.port, timeout=15)
+        conn_dl.request("GET", "/api/files/download?name=movie_clip.mp4", headers=auth_hdr)
+        r_full = conn_dl.getresponse()
+        downloaded_full = r_full.read()
+        self.assertEqual(r_full.status, 200)
+        self.assertEqual(r_full.getheader("Accept-Ranges"), "bytes")
+        self.assertEqual(downloaded_full, big_payload)
+
+        conn_dl.request(
+            "GET",
+            "/api/files/download?name=movie_clip.mp4",
+            headers={**auth_hdr, "Range": "bytes=1024-2047"},
+        )
+        r_part = conn_dl.getresponse()
+        part_bytes = r_part.read()
+        self.assertEqual(r_part.status, 206)
+        self.assertEqual(r_part.getheader("Content-Range"), f"bytes 1024-2047/{big_size}")
+        self.assertEqual(part_bytes, big_payload[1024:2048])
+
+        conn_dl.request(
+            "GET",
+            "/api/files/download?name=movie_clip.mp4",
+            headers={**auth_hdr, "Range": "bytes=-128"},
+        )
+        r_suf = conn_dl.getresponse()
+        suf_bytes = r_suf.read()
+        self.assertEqual(r_suf.status, 206)
+        self.assertEqual(suf_bytes, big_payload[-128:])
+
+        conn_dl.request(
+            "GET",
+            "/api/files/download?name=movie_clip.mp4",
+            headers={**auth_hdr, "Range": f"bytes={big_size + 10}-{big_size + 50}"},
+        )
+        r_416 = conn_dl.getresponse()
+        r_416.read()
+        self.assertEqual(r_416.status, 416)
+        conn_dl.close()
+        conn.close()
+
+
+class RelayV2IntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp_home = tempfile.TemporaryDirectory()
+        self.tmp_work = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp_home.cleanup)
+        self.addCleanup(self.tmp_work.cleanup)
+        app.SESSIONS.clear()
+        app.LOGIN_FAILURES.clear()
+
+        self.relay = ThreadingHTTPServer(("127.0.0.1", 0), QuietRelay)
+        self.relay.pin = "relay-v2-pin"
+        self.relay.agent_token = ""
+        self.relay.agent_tokens = {
+            "home-pc": "home-agent-token-0123456789abcdef",
+            "work-pc": "work-agent-token-fedcba9876543210",
+        }
+        self.relay.broker = Broker(timeout=5.0)
+        self.relay_port = self.relay.server_address[1]
+        self.relay_url = f"http://127.0.0.1:{self.relay_port}"
+        self.relay_thread = threading.Thread(target=self.relay.serve_forever, daemon=True)
+        self.relay_thread.start()
+        self.addCleanup(self.relay.server_close)
+        self.addCleanup(self.relay.shutdown)
+
+    def _req(self, method: str, path: str, body: bytes | dict | None = None, headers: dict | None = None):
+        conn = http.client.HTTPConnection("127.0.0.1", self.relay_port, timeout=10)
+        hdrs = dict(headers or {})
+        raw_body = body
+        if isinstance(body, dict):
+            raw_body = json.dumps(body).encode("utf-8")
+            hdrs.setdefault("Content-Type", "application/json")
+        try:
+            conn.request(method, path, body=raw_body, headers=hdrs)
+            resp = conn.getresponse()
+            return resp.status, dict(resp.getheaders()), resp.read()
+        finally:
+            conn.close()
+
+    def test_relay_v2_websocket_multipc_e2e_and_chunked_file_stream(self):
+        from relay_agent import RelayAgentSession
+        from relay_v2_crypto import (
+            E2E_SUITE,
+            aes256_gcm_decrypt,
+            aes256_gcm_encrypt,
+            open_e2e_response,
+            seal_e2e_request,
+        )
+
+        # Verify NIST SP 800-38D AES-256-GCM Test Case 16
+        nist_key = bytes.fromhex("feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308")
+        nist_iv = bytes.fromhex("cafebabefacedbaddecaf888")
+        nist_pt = bytes.fromhex(
+            "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a72"
+            "1c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39"
+        )
+        nist_aad = bytes.fromhex("feedfacedeadbeeffeedfacedeadbeefabaddad2")
+        nist_ct_tag = bytes.fromhex(
+            "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa"
+            "8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662"
+            "76fc6ece0f4e1768cddf8853bb2d551b"
+        )
+        self.assertEqual(aes256_gcm_encrypt(nist_key, nist_iv, nist_pt, nist_aad), nist_ct_tag)
+        self.assertEqual(aes256_gcm_decrypt(nist_key, nist_iv, nist_ct_tag, nist_aad), nist_pt)
+
+        comp_home = Companion({"share_dir": self.tmp_home.name}, Mock())
+        comp_work = Companion({"share_dir": self.tmp_work.name}, Mock())
+        stop_ev = threading.Event()
+        self.addCleanup(stop_ev.set)
+
+        agent_home = RelayAgentSession(
+            companion=comp_home,
+            relay_url=self.relay_url,
+            agent_token="home-agent-token-0123456789abcdef",
+            agent_id="home-pc",
+            e2e_key_path=Path(self.tmp_home.name) / ".e2e_home.json",
+        )
+        agent_work = RelayAgentSession(
+            companion=comp_work,
+            relay_url=self.relay_url,
+            agent_token="work-agent-token-fedcba9876543210",
+            agent_id="work-pc",
+            e2e_key_path=Path(self.tmp_work.name) / ".e2e_work.json",
+        )
+
+        t_home = threading.Thread(target=agent_home.serve_forever, args=(stop_ev,), daemon=True)
+        t_work = threading.Thread(target=agent_work.serve_forever, args=(stop_ev,), daemon=True)
+        t_home.start()
+        t_work.start()
+
+        # Wait until both WebSocket agents register and complete hello handshake
+        deadline = time.monotonic() + 4.0
+        while time.monotonic() < deadline:
+            h_info = self.relay.broker.get_agent_info("home-pc")
+            w_info = self.relay.broker.get_agent_info("work-pc")
+            if h_info["online"] and h_info["e2e_pub"] and w_info["online"] and w_info["e2e_pub"]:
+                break
+            time.sleep(0.03)
+        self.assertTrue(self.relay.broker.has_ws("home-pc"))
+        self.assertTrue(self.relay.broker.has_ws("work-pc"))
+
+        # Authenticate phone via /pc/home-pc/login -> device Bearer token
+        st_login, hdr_login, _ = self._req(
+            "POST",
+            "/pc/home-pc/login",
+            b"pin=relay-v2-pin&device_id=phone-relay-1&device_name=Pixel&platform=android",
+            {"Content-Type": "application/x-www-form-urlencoded"},
+        )
+        self.assertEqual(st_login, 303)
+        bearer = hdr_login["X-Device-Token"]
+        auth = {"Authorization": f"Bearer {bearer}"}
+
+        # /api/agents lists both PCs with WebSocket transport and distinct E2E keys
+        st_ag, _, body_ag = self._req("GET", "/api/agents", headers=auth)
+        self.assertEqual(st_ag, 200)
+        agents_list = json.loads(body_ag.decode("utf-8"))["agents"]
+        self.assertEqual({a["agent_id"] for a in agents_list}, {"home-pc", "work-pc"})
+        self.assertTrue(all(a["transport"] == "ws" for a in agents_list))
+
+        # Spy on broker.submit to prove Relay never sees plaintext note content
+        seen_wire_payloads: list[str] = []
+        orig_submit = self.relay.broker.submit
+
+        def spy_submit(payload, *a, **kw):
+            seen_wire_payloads.append(json.dumps(payload))
+            return orig_submit(payload, *a, **kw)
+
+        with patch.object(self.relay.broker, "submit", side_effect=spy_submit):
+            secret_home_text = "TopSecret-Home-Clipboard-99412"
+            req_env, resp_key = seal_e2e_request(
+                {"action": "note.set", "text": secret_home_text},
+                agent_home.pub_b64,
+                agent_id="home-pc",
+            )
+            st_e2e, _, body_e2e = self._req("POST", "/pc/home-pc/api/v2", req_env, auth)
+            self.assertEqual(st_e2e, 200)
+            resp_env = json.loads(body_e2e.decode("utf-8"))
+            self.assertEqual(resp_env["e2e"], E2E_SUITE)
+            self.assertNotIn(secret_home_text, body_e2e.decode("utf-8"))
+            self.assertTrue(all(secret_home_text not in w for w in seen_wire_payloads))
+            dec_resp = open_e2e_response(resp_env, resp_key, agent_id="home-pc")
+            self.assertTrue(dec_resp["ok"])
+            self.assertTrue(dec_resp["data"]["saved"])
+
+        # Verify Multi-PC isolation: home-pc has the note, work-pc still has empty note!
+        req_w, rkey_w = seal_e2e_request({"action": "note.get"}, agent_work.pub_b64, agent_id="work-pc")
+        st_w, _, body_w = self._req("POST", "/pc/work-pc/api/v2", req_w, auth)
+        self.assertEqual(st_w, 200)
+        dec_w = open_e2e_response(json.loads(body_w.decode("utf-8")), rkey_w, agent_id="work-pc")
+        self.assertEqual(dec_w["data"]["text"], "")
+
+        req_h, rkey_h = seal_e2e_request({"action": "note.get"}, agent_home.pub_b64, agent_id="home-pc")
+        st_h, _, body_h = self._req("POST", "/pc/home-pc/api/v2", req_h, auth)
+        self.assertEqual(st_h, 200)
+        dec_h = open_e2e_response(json.loads(body_h.decode("utf-8")), rkey_h, agent_id="home-pc")
+        self.assertEqual(dec_h["data"]["text"], secret_home_text)
+
+        # Verify chunked streaming upload + Range download over Relay v2 WebSocket tunnel
+        ws_blob = (bytes(range(239)) * 7000)[: 1200 * 1024]  # 1.2 MiB streamed in 512 KiB WS chunks
+        st_up, _, body_up = self._req(
+            "POST",
+            "/pc/work-pc/api/files/upload?name=ws_tunnel.bin",
+            ws_blob,
+            {**auth, "Content-Type": "application/octet-stream", "Content-Length": str(len(ws_blob))},
+        )
+        self.assertEqual(st_up, 200)
+        self.assertEqual(json.loads(body_up.decode("utf-8"))["size"], len(ws_blob))
+
+        st_dl, hdr_dl, part_dl = self._req(
+            "GET",
+            "/pc/work-pc/api/files/download?name=ws_tunnel.bin",
+            headers={**auth, "Range": "bytes=500000-600000"},
+        )
+        self.assertEqual(st_dl, 206)
+        self.assertEqual(part_dl, ws_blob[500000:600001])
+
+        stop_ev.set()
+
+    def test_mdns_dns_sd_query_matching_and_txt_records(self):
+        import struct
+        import mdns_helper
+
+        sample_info = {
+            "name": "GamingRig",
+            "host": "192.168.1.42",
+            "port": 8765,
+            "https": True,
+            "tls_sha256": "a" * 64,
+            "mac": "AA:BB:CC:DD:EE:FF",
+            "os": "windows",
+            "version": "2.4.0",
+        }
+        # Build standard mDNS PTR query for _pcphoneremote._tcp.local.
+        q_pkt = (
+            struct.pack(">HHHHHH", 0, 0x0000, 1, 0, 0, 0)
+            + mdns_helper.encode_dns_name("_pcphoneremote._tcp.local.")
+            + struct.pack(">HH", mdns_helper.QTYPE_PTR, mdns_helper.CLASS_IN)
+        )
+        reply = mdns_helper.match_mdns_query_and_build_reply(q_pkt, sample_info)
+        self.assertIsNotNone(reply)
+        _tx, flags, qd, an, _ns, _ar = struct.unpack(">HHHHHH", reply[:12])
+        self.assertEqual(flags, 0x8400)
+        self.assertEqual(qd, 0)
+        self.assertGreaterEqual(an, 4)  # PTR + SRV + TXT + A
+        self.assertIn(b"mac=AA:BB:CC:DD:EE:FF", reply)
+        self.assertIn(b"https=1", reply)
+        self.assertIn(bytes([192, 168, 1, 42]), reply)
+
+        # Unrelated mDNS query (_ipp._tcp.local.) must be ignored
+        other_pkt = (
+            struct.pack(">HHHHHH", 0, 0x0000, 1, 0, 0, 0)
+            + mdns_helper.encode_dns_name("_ipp._tcp.local.")
+            + struct.pack(">HH", mdns_helper.QTYPE_PTR, mdns_helper.CLASS_IN)
+        )
+        self.assertIsNone(mdns_helper.match_mdns_query_and_build_reply(other_pkt, sample_info))
 
 
 if __name__ == "__main__":

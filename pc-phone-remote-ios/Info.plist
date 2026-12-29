@@ -26,6 +26,8 @@
     <string>Scan PC Phone Remote QR codes to connect and enroll your PC instantly.</string>
     <key>NSFaceIDUsageDescription</key>
     <string>Authenticate with Face ID or Touch ID before signing in to your PC lock screen.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Stream your iPhone microphone audio to your paired PC when Phone Mic mode is enabled.</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Connect to PC Phone Remote Pro server on your Windows or Linux PC over local Wi-Fi and discover PCs on UDP 8766.</string>
     <key>NSBonjourServices</key>
@@ -34,8 +36,6 @@
     </array>
     <key>NSAppTransportSecurity</key>
     <dict>
-        <key>NSAllowsArbitraryLoads</key>
-        <true/>
         <key>NSAllowsLocalNetworking</key>
         <true/>
     </dict>

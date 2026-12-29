@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tr_copy_text" formatted="false">Kopírovať</string>
+    <string name="tr_done" formatted="false">Hotovo</string>
+    <string name="tr_download" formatted="false">Uložiť do telefónu</string>
+    <string name="tr_edit" formatted="false">Upraviť</string>
+    <string name="tr_exchange" formatted="false">Prenos</string>
+    <string name="tr_media" formatted="false">Hudba a zvuk</string>
+    <string name="tr_memory" formatted="false">Pamäť</string>
+    <string name="tr_motion_title" formatted="false">Animácie</string>
+    <string name="tr_online" formatted="false">Pripojené</string>
+    <string name="tr_recent" formatted="false">Posledné akcie</string>
+    <string name="tr_refresh" formatted="false">Obnoviť</string>
+    <string name="tr_remote_login" formatted="false">Prihlásenie do Windows</string>
+    <string name="tr_send_file" formatted="false">Odoslať súbor do PC</string>
+    <string name="tr_shared_files" formatted="false">Zdieľané súbory</string>
+    <string name="tr_shared_text" formatted="false">Zdieľaný text</string>
+    <string name="tr_tab_devices" formatted="false">Zariadenia</string>
+    <string name="tr_tab_remote" formatted="false">Ovládanie</string>
+    <string name="tr_tab_settings" formatted="false">Nastavenia</string>
+    <string name="tr_timer" formatted="false">Časovač</string>
+    <string name="tr_uptime" formatted="false">Čas prevádzky</string>
+</resources>

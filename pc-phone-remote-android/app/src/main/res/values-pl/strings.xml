@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tr_copy_text" formatted="false">Kopiuj</string>
+    <string name="tr_done" formatted="false">Gotowe</string>
+    <string name="tr_download" formatted="false">Zapisz w telefonie</string>
+    <string name="tr_edit" formatted="false">Edytuj</string>
+    <string name="tr_exchange" formatted="false">Przesyłanie</string>
+    <string name="tr_media" formatted="false">Muzyka i dźwięk</string>
+    <string name="tr_memory" formatted="false">Pamięć</string>
+    <string name="tr_motion_title" formatted="false">Animacje</string>
+    <string name="tr_online" formatted="false">Połączono</string>
+    <string name="tr_recent" formatted="false">Ostatnie działania</string>
+    <string name="tr_refresh" formatted="false">Odśwież</string>
+    <string name="tr_remote_login" formatted="false">Logowanie Windows</string>
+    <string name="tr_send_file" formatted="false">Wyślij plik do PC</string>
+    <string name="tr_shared_files" formatted="false">Wspólne pliki</string>
+    <string name="tr_shared_text" formatted="false">Wspólny tekst</string>
+    <string name="tr_tab_devices" formatted="false">Urządzenia</string>
+    <string name="tr_tab_remote" formatted="false">Pilot</string>
+    <string name="tr_tab_settings" formatted="false">Ustawienia</string>
+    <string name="tr_timer" formatted="false">Timer</string>
+    <string name="tr_uptime" formatted="false">Czas pracy</string>
+</resources>
